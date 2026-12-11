@@ -15,13 +15,13 @@ use RobMellett\BigcommerceHttp\Requests\Management\Products\DeleteProductModifie
 use RobMellett\BigcommerceHttp\Requests\Management\Products\DeleteProductOptionRequest;
 use RobMellett\BigcommerceHttp\Requests\Management\Products\DeleteProductOptionValueRequest;
 use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductModifierRequest;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductModifiersRequest;
 use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductModifierValueRequest;
 use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductModifierValuesRequest;
-use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductModifiersRequest;
 use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductOptionRequest;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductOptionsRequest;
 use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductOptionValueRequest;
 use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductOptionValuesRequest;
-use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductOptionsRequest;
 use RobMellett\BigcommerceHttp\Requests\Management\Products\UpdateProductModifierRequest;
 use RobMellett\BigcommerceHttp\Requests\Management\Products\UpdateProductModifierValueRequest;
 use RobMellett\BigcommerceHttp\Requests\Management\Products\UpdateProductOptionRequest;
