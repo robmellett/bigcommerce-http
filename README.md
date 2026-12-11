@@ -2372,6 +2372,375 @@ BigcommerceHttp::management()->send(new UpdateLocationsMetafieldsRequest(data: [
 BigcommerceHttp::management()->send(new DeleteLocationsMetafieldsRequest(ids: [42, 43]));
 ```
 
+### Orders (v2)
+
+BigCommerce's core order endpoints (orders, order products, shipments, shipping addresses, order statuses) are only on the v2 API, so these requests are sent through `BigcommerceHttp::managementV2()`. The v3 order endpoints (payments, refunds, metafields, settings) are covered in the [Orders](#orders) section.
+
+#### Orders
+
+**Get all Orders**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrdersRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrdersRequest(
+    queryParams: ['status_id' => 11, 'min_date_created' => '2026-01-01', 'sort' => 'date_created:desc', 'limit' => 50],
+));
+
+$result = $response->json();
+```
+
+**Create an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\CreateOrderRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new CreateOrderRequest(
+    payload: ['customer_id' => 0, 'billing_address' => ['first_name' => 'Jane', 'last_name' => 'Doe', 'email' => 'jane@example.com', 'country_iso2' => 'AU'], 'products' => [['product_id' => 123, 'quantity' => 1]]],
+));
+```
+
+**Get a count of Orders, broken down by status**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrdersCountRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrdersCountRequest(
+    queryParams: ['min_date_created' => '2026-01-01'],
+));
+
+$result = $response->json();
+```
+
+**Get a single Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderRequest(
+    orderId: 100,
+    queryParams: ['include' => 'consignments'],
+));
+
+$result = $response->json();
+```
+
+**Update an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\UpdateOrderRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new UpdateOrderRequest(
+    orderId: 100,
+    payload: ['status_id' => 2, 'staff_notes' => 'Shipped via express'],
+));
+```
+
+**Archive an Order**
+
+BigCommerce archives rather than permanently deletes the order.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\ArchiveOrderRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new ArchiveOrderRequest(
+    orderId: 100,
+));
+```
+
+**Get the products on an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderProductsRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderProductsRequest(
+    orderId: 100,
+    queryParams: ['limit' => 50],
+));
+
+$result = $response->json();
+```
+
+**Get a single product on an Order**
+
+`productId` is the order product ID, not the catalog product ID.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderProductRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderProductRequest(
+    orderId: 100,
+    productId: 123,
+));
+
+$result = $response->json();
+```
+
+**Get the coupons applied to an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderCouponsRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderCouponsRequest(
+    orderId: 100,
+    queryParams: ['limit' => 50],
+));
+
+$result = $response->json();
+```
+
+**Get the taxes applied to an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderTaxesRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderTaxesRequest(
+    orderId: 100,
+    queryParams: ['limit' => 50],
+));
+
+$result = $response->json();
+```
+
+**Get the messages on an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderMessagesRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderMessagesRequest(
+    orderId: 100,
+    queryParams: ['limit' => 50],
+));
+
+$result = $response->json();
+```
+
+**Get the fees on an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderFeesRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderFeesRequest(
+    orderId: 100,
+));
+
+$result = $response->json();
+```
+
+#### Order Shipping Addresses and Consignments
+
+**Get an Order's shipping addresses**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderShippingAddressesRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderShippingAddressesRequest(
+    orderId: 100,
+    queryParams: ['limit' => 50],
+));
+
+$result = $response->json();
+```
+
+**Get a single shipping address on an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderShippingAddressRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderShippingAddressRequest(
+    orderId: 100,
+    shippingAddressId: 9,
+));
+
+$result = $response->json();
+```
+
+**Update a shipping address on an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\UpdateOrderShippingAddressRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new UpdateOrderShippingAddressRequest(
+    orderId: 100,
+    shippingAddressId: 9,
+    payload: ['street_1' => '1 Example St', 'city' => 'Melbourne', 'zip' => '3000'],
+));
+```
+
+**Get the shipping quotes for a shipping address on an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderShippingQuotesRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderShippingQuotesRequest(
+    orderId: 100,
+    shippingAddressId: 9,
+));
+
+$result = $response->json();
+```
+
+**Get an Order's consignments**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderConsignmentsRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderConsignmentsRequest(
+    orderId: 100,
+    queryParams: ['include' => 'line_items'],
+));
+
+$result = $response->json();
+```
+
+**Get the shipping quotes for a shipping consignment on an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderConsignmentShippingQuotesRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderConsignmentShippingQuotesRequest(
+    orderId: 100,
+    consignmentId: 8,
+));
+
+$result = $response->json();
+```
+
+#### Order Shipments
+
+**Get an Order's shipments**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderShipmentsRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderShipmentsRequest(
+    orderId: 100,
+    queryParams: ['limit' => 50],
+));
+
+$result = $response->json();
+```
+
+**Create a shipment for an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\CreateOrderShipmentRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new CreateOrderShipmentRequest(
+    orderId: 100,
+    payload: ['order_address_id' => 9, 'tracking_number' => 'TRACK123', 'shipping_provider' => 'auspost', 'items' => [['order_product_id' => 194, 'quantity' => 1]]],
+));
+```
+
+**Delete all shipments on an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\DeleteOrderShipmentsRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new DeleteOrderShipmentsRequest(
+    orderId: 100,
+));
+```
+
+**Get a count of an Order's shipments**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderShipmentsCountRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderShipmentsCountRequest(
+    orderId: 100,
+));
+
+$result = $response->json();
+```
+
+**Get a single shipment on an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderShipmentRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderShipmentRequest(
+    orderId: 100,
+    shipmentId: 5,
+));
+
+$result = $response->json();
+```
+
+**Update a shipment on an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\UpdateOrderShipmentRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new UpdateOrderShipmentRequest(
+    orderId: 100,
+    shipmentId: 5,
+    payload: ['tracking_number' => 'TRACK456'],
+));
+```
+
+**Delete a shipment on an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\DeleteOrderShipmentRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new DeleteOrderShipmentRequest(
+    orderId: 100,
+    shipmentId: 5,
+));
+```
+
+#### Order Statuses
+
+**Get all Order Statuses**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderStatusesRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderStatusesRequest());
+
+$result = $response->json();
+```
+
+**Get a single Order Status**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderStatusRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderStatusRequest(
+    statusId: 11,
+));
+
+$result = $response->json();
+```
+
 ## Testing
 
 ```bash
