@@ -2372,6 +2372,22 @@ BigcommerceHttp::management()->send(new UpdateLocationsMetafieldsRequest(data: [
 BigcommerceHttp::management()->send(new DeleteLocationsMetafieldsRequest(ids: [42, 43]));
 ```
 
+### Product Variant Metafields
+
+Metafields store custom key-value data against individual variants, for example a warehouse bin or a supplier code.
+
+#### Variant Metafields
+
+**Get Variant Metafields**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductVariantMetafieldsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetProductVariantMetafieldsRequest(
+    productId: 123,
+    variantId: 456,
+    queryParams: ['namespace' => 'Warehouse'],
 ### Product Options and Modifiers
 
 **Variant options** (for example size or colour) combine to form a product's variants. **Modifiers** are extra choices that don't create variants, such as a gift message or engraving text, and can adjust price or weight.
@@ -2435,6 +2451,32 @@ $response = BigcommerceHttp::management()->send(new GetProductVariantsRequest(
 $result = $response->json('data');
 ```
 
+**Create a Variant Metafield**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\CreateProductVariantMetafieldRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateProductVariantMetafieldRequest(
+    productId: 123,
+    variantId: 456,
+    namespace: 'Warehouse',
+    key: 'Location',
+    value: 'A1',
+    permissionSet: 'write',
+));
+```
+
+**Get a Variant Metafield**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductVariantMetafieldRequest;
+
+$response = BigcommerceHttp::management()->send(new GetProductVariantMetafieldRequest(
+    productId: 123,
+    variantId: 456,
+    metafieldId: 42,
 **Create a Variant Option**
 
 ```php
@@ -2547,6 +2589,44 @@ $response = BigcommerceHttp::management()->send(new GetProductVariantRequest(
 $result = $response->json('data');
 ```
 
+**Update a Variant Metafield**
+
+Only the fields you pass are sent.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\UpdateProductVariantMetafieldRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateProductVariantMetafieldRequest(
+    productId: 123,
+    variantId: 456,
+    metafieldId: 42,
+    value: 'B2',
+));
+```
+
+**Delete a Variant Metafield**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\DeleteProductVariantMetafieldRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteProductVariantMetafieldRequest(
+    productId: 123,
+    variantId: 456,
+    metafieldId: 42,
+));
+```
+
+#### Batch Variant Metafields
+
+**Get metafields across all Variants**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetVariantsMetafieldsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetVariantsMetafieldsRequest(
 **Update a Variant Option**
 
 ```php
@@ -2692,6 +2772,18 @@ $response = BigcommerceHttp::management()->send(new GetVariantsRequest(
 $result = $response->json('data');
 ```
 
+**Create multiple Variant Metafields**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\CreateVariantsMetafieldsRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateVariantsMetafieldsRequest(
+    data: [['resource_id' => 456, 'namespace' => 'Warehouse', 'key' => 'Location', 'value' => 'A1', 'permission_set' => 'write']],
+));
+```
+
+**Update multiple Variant Metafields**
 **Create a Variant Option value**
 
 ```php
@@ -3158,6 +3250,9 @@ Each item must include its `id`.
 
 ```php
 use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\UpdateVariantsMetafieldsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateVariantsMetafieldsRequest(
 use RobMellett\BigcommerceHttp\Requests\Management\Brands\UpdateBrandsMetafieldsRequest;
 
 $response = BigcommerceHttp::management()->send(new UpdateBrandsMetafieldsRequest(
@@ -3168,6 +3263,13 @@ $response = BigcommerceHttp::management()->send(new UpdateCategoriesMetafieldsRe
 ));
 ```
 
+**Delete multiple Variant Metafields**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\DeleteVariantsMetafieldsRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteVariantsMetafieldsRequest(
 **Delete multiple Brand Metafields**
 
 ```php
