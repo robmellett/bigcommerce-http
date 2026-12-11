@@ -2372,6 +2372,21 @@ BigcommerceHttp::management()->send(new UpdateLocationsMetafieldsRequest(data: [
 BigcommerceHttp::management()->send(new DeleteLocationsMetafieldsRequest(ids: [42, 43]));
 ```
 
+### Product Options and Modifiers
+
+**Variant options** (for example size or colour) combine to form a product's variants. **Modifiers** are extra choices that don't create variants, such as a gift message or engraving text, and can adjust price or weight.
+
+#### Variant Options
+
+**Get all Variant Options for a Product**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductOptionsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetProductOptionsRequest(
+    productId: 123,
+    queryParams: ['limit' => 50],
 ### Brands
 
 Brands group products by manufacturer and can be used for storefront navigation and filtering.
@@ -2420,6 +2435,27 @@ $response = BigcommerceHttp::management()->send(new GetProductVariantsRequest(
 $result = $response->json('data');
 ```
 
+**Create a Variant Option**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\CreateProductOptionRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateProductOptionRequest(
+    productId: 123,
+    payload: ['display_name' => 'Size', 'type' => 'rectangles', 'option_values' => [['label' => 'Small', 'sort_order' => 0], ['label' => 'Large', 'sort_order' => 1]]],
+));
+```
+
+**Get a single Variant Option**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductOptionRequest;
+
+$response = BigcommerceHttp::management()->send(new GetProductOptionRequest(
+    productId: 123,
+    optionId: 151,
 **Create a Brand**
 
 ```php
@@ -2511,6 +2547,43 @@ $response = BigcommerceHttp::management()->send(new GetProductVariantRequest(
 $result = $response->json('data');
 ```
 
+**Update a Variant Option**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\UpdateProductOptionRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateProductOptionRequest(
+    productId: 123,
+    optionId: 151,
+    payload: ['display_name' => 'Pack size'],
+));
+```
+
+**Delete a Variant Option**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\DeleteProductOptionRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteProductOptionRequest(
+    productId: 123,
+    optionId: 151,
+));
+```
+
+#### Variant Option Values
+
+**Get all values of a Variant Option**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductOptionValuesRequest;
+
+$response = BigcommerceHttp::management()->send(new GetProductOptionValuesRequest(
+    productId: 123,
+    optionId: 151,
+    queryParams: ['limit' => 50],
 **Update a Brand**
 
 ```php
@@ -2619,6 +2692,29 @@ $response = BigcommerceHttp::management()->send(new GetVariantsRequest(
 $result = $response->json('data');
 ```
 
+**Create a Variant Option value**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\CreateProductOptionValueRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateProductOptionValueRequest(
+    productId: 123,
+    optionId: 151,
+    payload: ['label' => 'Medium', 'sort_order' => 1],
+));
+```
+
+**Get a single Variant Option value**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductOptionValueRequest;
+
+$response = BigcommerceHttp::management()->send(new GetProductOptionValueRequest(
+    productId: 123,
+    optionId: 151,
+    valueId: 190,
 **Create a Brand Metafield**
 
 ```php
@@ -2677,6 +2773,44 @@ $response = BigcommerceHttp::management()->send(new GetCategoriesRequest(
 $result = $response->json('data');
 ```
 
+**Update a Variant Option value**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\UpdateProductOptionValueRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateProductOptionValueRequest(
+    productId: 123,
+    optionId: 151,
+    valueId: 190,
+    payload: ['label' => 'Medium (M)'],
+));
+```
+
+**Delete a Variant Option value**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\DeleteProductOptionValueRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteProductOptionValueRequest(
+    productId: 123,
+    optionId: 151,
+    valueId: 190,
+));
+```
+
+#### Modifiers
+
+**Get all Modifiers for a Product**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductModifiersRequest;
+
+$response = BigcommerceHttp::management()->send(new GetProductModifiersRequest(
+    productId: 123,
+    queryParams: ['limit' => 50],
 **Create a Category**
 
 ```php
@@ -2713,6 +2847,27 @@ $response = BigcommerceHttp::management()->send(new GetCategoryRequest(
 $result = $response->json('data');
 ```
 
+**Create a Modifier**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\CreateProductModifierRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateProductModifierRequest(
+    productId: 123,
+    payload: ['display_name' => 'Gift message', 'type' => 'text', 'required' => false],
+));
+```
+
+**Get a single Modifier**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductModifierRequest;
+
+$response = BigcommerceHttp::management()->send(new GetProductModifierRequest(
+    productId: 123,
+    modifierId: 206,
 **Update a Category**
 
 ```php
@@ -2760,6 +2915,43 @@ $response = BigcommerceHttp::management()->send(new GetCategoryProductSortOrderR
 $result = $response->json('data');
 ```
 
+**Update a Modifier**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\UpdateProductModifierRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateProductModifierRequest(
+    productId: 123,
+    modifierId: 206,
+    payload: ['required' => true],
+));
+```
+
+**Delete a Modifier**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\DeleteProductModifierRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteProductModifierRequest(
+    productId: 123,
+    modifierId: 206,
+));
+```
+
+#### Modifier Values
+
+**Get all values of a Modifier**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductModifierValuesRequest;
+
+$response = BigcommerceHttp::management()->send(new GetProductModifierValuesRequest(
+    productId: 123,
+    modifierId: 206,
+    queryParams: ['limit' => 50],
 **Update the product sort order for a Category**
 
 ```php
@@ -2788,6 +2980,29 @@ $response = BigcommerceHttp::management()->send(new GetCategoryMetafieldsRequest
 $result = $response->json('data');
 ```
 
+**Create a Modifier value**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\CreateProductModifierValueRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateProductModifierValueRequest(
+    productId: 123,
+    modifierId: 206,
+    payload: ['label' => 'Gift wrap', 'sort_order' => 0, 'adjusters' => ['price' => ['adjuster' => 'relative', 'adjuster_value' => 5]]],
+));
+```
+
+**Get a single Modifier value**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductModifierValueRequest;
+
+$response = BigcommerceHttp::management()->send(new GetProductModifierValueRequest(
+    productId: 123,
+    modifierId: 206,
+    valueId: 190,
 **Create a Category Metafield**
 
 ```php
@@ -2825,6 +3040,30 @@ $response = BigcommerceHttp::management()->send(new GetCategoryMetafieldRequest(
 $result = $response->json('data');
 ```
 
+**Update a Modifier value**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\UpdateProductModifierValueRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateProductModifierValueRequest(
+    productId: 123,
+    modifierId: 206,
+    valueId: 190,
+    payload: ['label' => 'Premium gift wrap'],
+));
+```
+
+**Delete a Modifier value**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\DeleteProductModifierValueRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteProductModifierValueRequest(
+    productId: 123,
+    modifierId: 206,
+    valueId: 190,
 **Update a Brand Metafield**
 **Update a Category Metafield**
 
