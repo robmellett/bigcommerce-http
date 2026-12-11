@@ -55,14 +55,15 @@ BIGCOMMERCE_STORE_DOMAIN=yourstore.example.com
 
 ## Usage
 
-This package exposes two Saloon connectors, matching BigCommerce's two REST APIs:
+This package exposes three Saloon connectors, matching BigCommerce's REST APIs:
 
 | Connector | Base URL | Auth | Used for |
 |---|---|---|---|
 | `RobMellett\BigcommerceHttp\Connectors\ManagementApiConnector` | `https://api.bigcommerce.com/stores/{store_hash}/v3` | `X-Auth-Token` header (API account access token) | Products, Customers, Orders, Channels, and most store admin data |
+| `RobMellett\BigcommerceHttp\Connectors\ManagementApiV2Connector` | `https://api.bigcommerce.com/stores/{store_hash}/v2` | Same as v3 | Legacy v2-only resources: orders, coupons, customer groups, store information, currencies, shipping zones |
 | `RobMellett\BigcommerceHttp\Connectors\StorefrontApiConnector` | `https://{store_domain}/api/storefront` | Same-origin CORS / the shopper's storefront session cookie — no BigCommerce token needed | Carts, Checkouts, storefront Customer creation |
 
-The `BigcommerceHttp` facade builds either connector from your config for you:
+The `BigcommerceHttp` facade builds each connector from your config for you: `management()` (v3), `managementV2()` (v2) and `storefront()`.
 
 ```php
 use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
@@ -127,6 +128,18 @@ $response = BigcommerceHttp::management()->send(new GetProductsRequest(
 ));
 
 $pagination = $response->json('meta.pagination');
+```
+
+### Management API v2
+
+Resources that BigCommerce only offers on the legacy v2 API live under `RobMellett\BigcommerceHttp\Requests\ManagementV2` and are sent through `BigcommerceHttp::managementV2()`. It uses the same credentials as v3. v2 responses are not wrapped in a `data` envelope, and v2 list endpoints paginate with `page` and `limit` but return no `meta.pagination` block:
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+
+$response = BigcommerceHttp::managementV2()->send($request);
+
+$resource = $response->json(); // the resource or list itself, not ['data' => ...]
 ```
 
 ---
@@ -2373,6 +2386,21 @@ use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\GetPriceListsReque
 
 $response = BigcommerceHttp::management()->send(new GetPriceListsRequest(
     queryParams: ['name:like' => 'Wholesale'],
+### Product Variants
+
+Variants are the purchasable combinations of a product's options (for example size and colour). Each variant has its own SKU, price, weight and `inventory_level`.
+
+#### Variants
+
+**Get all Variants for a Product**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductVariantsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetProductVariantsRequest(
+    productId: 123,
+    queryParams: ['include_fields' => 'sku,price,inventory_level', 'limit' => 250],
 ));
 
 $result = $response->json('data');
@@ -2498,6 +2526,28 @@ $response = BigcommerceHttp::management()->send(new GetPriceListRecordsByVariant
     priceListId: 3,
     variantId: 456,
     queryParams: ['limit' => 50],
+**Create a Variant for a Product**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\CreateProductVariantRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateProductVariantRequest(
+    productId: 123,
+    payload: ['sku' => 'SM-13-RED', 'price' => 19.95, 'option_values' => [['option_id' => 151, 'id' => 190]]],
+));
+```
+
+**Get a single Variant**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductVariantRequest;
+
+$response = BigcommerceHttp::management()->send(new GetProductVariantRequest(
+    productId: 123,
+    variantId: 456,
+    queryParams: ['include_fields' => 'sku,inventory_level'],
 ));
 
 $result = $response->json('data');
@@ -2513,6 +2563,56 @@ $response = BigcommerceHttp::management()->send(new GetPriceListRecordRequest(
     priceListId: 3,
     variantId: 456,
     currencyCode: 'USD',
+**Update a Variant**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\UpdateProductVariantRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateProductVariantRequest(
+    productId: 123,
+    variantId: 456,
+    payload: ['price' => 24.95, 'inventory_level' => 10],
+));
+```
+
+**Delete a Variant**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\DeleteProductVariantRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteProductVariantRequest(
+    productId: 123,
+    variantId: 456,
+));
+```
+
+**Create a Variant image from a URL**
+
+The image is fetched from the given `image_url`.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\CreateProductVariantImageRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateProductVariantImageRequest(
+    productId: 123,
+    variantId: 456,
+    payload: ['image_url' => 'https://example.com/images/sm-13-red.jpg'],
+));
+```
+
+#### Batch Variants
+
+**Get all Variants across the catalog**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetVariantsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetVariantsRequest(
+    queryParams: ['sku:in' => 'SM-13-RED,SM-13-BLUE', 'limit' => 250],
 ));
 
 $result = $response->json('data');
@@ -2615,6 +2715,16 @@ use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\UpsertPriceListAss
 $response = BigcommerceHttp::management()->send(new UpsertPriceListAssignmentRequest(
     priceListId: 3,
     payload: ['customer_group_id' => 2, 'channel_id' => 1],
+**Update Variants in batch**
+
+Each item must include its `id`.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\UpdateVariantsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateVariantsRequest(
+    data: [['id' => 456, 'price' => 24.95], ['id' => 457, 'inventory_level' => 0]],
 ));
 ```
 
