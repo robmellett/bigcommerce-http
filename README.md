@@ -55,14 +55,15 @@ BIGCOMMERCE_STORE_DOMAIN=yourstore.example.com
 
 ## Usage
 
-This package exposes two Saloon connectors, matching BigCommerce's two REST APIs:
+This package exposes three Saloon connectors, matching BigCommerce's REST APIs:
 
 | Connector | Base URL | Auth | Used for |
 |---|---|---|---|
 | `RobMellett\BigcommerceHttp\Connectors\ManagementApiConnector` | `https://api.bigcommerce.com/stores/{store_hash}/v3` | `X-Auth-Token` header (API account access token) | Products, Customers, Orders, Channels, and most store admin data |
+| `RobMellett\BigcommerceHttp\Connectors\ManagementApiV2Connector` | `https://api.bigcommerce.com/stores/{store_hash}/v2` | Same as v3 | Legacy v2-only resources: orders, coupons, customer groups, store information, currencies, shipping zones |
 | `RobMellett\BigcommerceHttp\Connectors\StorefrontApiConnector` | `https://{store_domain}/api/storefront` | Same-origin CORS / the shopper's storefront session cookie — no BigCommerce token needed | Carts, Checkouts, storefront Customer creation |
 
-The `BigcommerceHttp` facade builds either connector from your config for you:
+The `BigcommerceHttp` facade builds each connector from your config for you: `management()` (v3), `managementV2()` (v2) and `storefront()`.
 
 ```php
 use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
@@ -127,6 +128,18 @@ $response = BigcommerceHttp::management()->send(new GetProductsRequest(
 ));
 
 $pagination = $response->json('meta.pagination');
+```
+
+### Management API v2
+
+Resources that BigCommerce only offers on the legacy v2 API live under `RobMellett\BigcommerceHttp\Requests\ManagementV2` and are sent through `BigcommerceHttp::managementV2()`. It uses the same credentials as v3. v2 responses are not wrapped in a `data` envelope, and v2 list endpoints paginate with `page` and `limit` but return no `meta.pagination` block:
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+
+$response = BigcommerceHttp::managementV2()->send($request);
+
+$resource = $response->json(); // the resource or list itself, not ['data' => ...]
 ```
 
 ---
