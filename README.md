@@ -2359,6 +2359,100 @@ BigcommerceHttp::management()->send(new UpdateLocationsMetafieldsRequest(data: [
 BigcommerceHttp::management()->send(new DeleteLocationsMetafieldsRequest(ids: [42, 43]));
 ```
 
+### Webhooks
+
+Webhooks notify your app of store events (for example `store/order/created` or `store/product/updated`) by POSTing to a destination URL.
+
+#### Webhooks
+
+**Get all Webhooks**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Webhooks\GetWebhooksRequest;
+
+$response = BigcommerceHttp::management()->send(new GetWebhooksRequest(
+    queryParams: ['is_active' => true, 'scope' => 'store/order/*'],
+));
+
+$result = $response->json('data');
+```
+
+**Create a Webhook**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Webhooks\CreateWebhookRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateWebhookRequest(
+    payload: ['scope' => 'store/order/created', 'destination' => 'https://example.com/webhooks/bigcommerce', 'is_active' => true, 'headers' => ['X-Secret' => 'shh']],
+));
+```
+
+**Get a single Webhook**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Webhooks\GetWebhookRequest;
+
+$response = BigcommerceHttp::management()->send(new GetWebhookRequest(
+    webhookId: 22,
+));
+
+$result = $response->json('data');
+```
+
+**Update a Webhook**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Webhooks\UpdateWebhookRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateWebhookRequest(
+    webhookId: 22,
+    payload: ['is_active' => false],
+));
+```
+
+**Delete a Webhook**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Webhooks\DeleteWebhookRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteWebhookRequest(
+    webhookId: 22,
+));
+```
+
+#### Webhook Admin
+
+**Get webhook admin information**
+
+Returns blocked domains and the email addresses notified when a webhook is deactivated.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Webhooks\GetWebhooksAdminRequest;
+
+$response = BigcommerceHttp::management()->send(new GetWebhooksAdminRequest(
+    queryParams: ['is_active' => false],
+));
+
+$result = $response->json('data');
+```
+
+**Update webhook admin notification settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Webhooks\UpdateWebhooksAdminRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateWebhooksAdminRequest(
+    payload: ['emails' => ['dev@example.com']],
+));
+```
+
 ## Testing
 
 ```bash
