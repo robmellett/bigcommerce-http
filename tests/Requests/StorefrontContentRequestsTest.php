@@ -59,9 +59,9 @@ use RobMellett\BigcommerceHttp\Requests\Management\Widgets\GetContentRegionsRequ
 use RobMellett\BigcommerceHttp\Requests\Management\Widgets\GetPlacementRequest;
 use RobMellett\BigcommerceHttp\Requests\Management\Widgets\GetPlacementsRequest;
 use RobMellett\BigcommerceHttp\Requests\Management\Widgets\GetWidgetRequest;
+use RobMellett\BigcommerceHttp\Requests\Management\Widgets\GetWidgetsRequest;
 use RobMellett\BigcommerceHttp\Requests\Management\Widgets\GetWidgetTemplateRequest;
 use RobMellett\BigcommerceHttp\Requests\Management\Widgets\GetWidgetTemplatesRequest;
-use RobMellett\BigcommerceHttp\Requests\Management\Widgets\GetWidgetsRequest;
 use RobMellett\BigcommerceHttp\Requests\Management\Widgets\PreviewWidgetTemplateRequest;
 use RobMellett\BigcommerceHttp\Requests\Management\Widgets\UpdatePlacementRequest;
 use RobMellett\BigcommerceHttp\Requests\Management\Widgets\UpdateWidgetRequest;
