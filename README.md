@@ -2386,6 +2386,541 @@ use RobMellett\BigcommerceHttp\Requests\Management\Webhooks\GetWebhooksRequest;
 
 $response = BigcommerceHttp::management()->send(new GetWebhooksRequest(
     queryParams: ['is_active' => true, 'scope' => 'store/order/*'],
+### Store Setup
+
+Store-wide configuration: store information and metafields, currencies, shipping zones and methods, tax zones, rates and settings, and the v3 settings endpoints. Store information, currencies and shipping zones are v2-only and sent through `BigcommerceHttp::managementV2()`. Most v3 settings accept an optional `channel_id` query parameter for channel-level overrides.
+
+#### Store Information
+
+**Get store information**
+
+Returns the store's name, domain, currency, timezone, plan and feature flags.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Store\GetStoreInformationRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetStoreInformationRequest());
+### Promotions and Coupons
+
+Promotions (v3) are BigCommerce's current discount engine, covering automatic promotions and coupon promotions with their codes. Legacy coupons are on v2 and sent through `BigcommerceHttp::managementV2()`.
+
+#### Promotions
+
+**Get all Promotions**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\GetPromotionsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetPromotionsRequest(
+    queryParams: ['status' => 'ENABLED', 'redemption_type' => 'COUPON'],
+### Customer Groups, Segments, Subscribers and Wishlists
+
+Customer groups (v2, sent through `BigcommerceHttp::managementV2()`) drive group pricing and category access. Segments and shopper profiles (v3) group shoppers for targeting promotions. Subscribers are newsletter sign-ups, and wishlists are customers' saved product lists.
+
+#### Customer Groups (v2)
+
+**Get all Customer Groups**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Customers\GetCustomerGroupsRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetCustomerGroupsRequest(
+    queryParams: ['is_default' => false],
+### Orders (v2)
+
+BigCommerce's core order endpoints (orders, order products, shipments, shipping addresses, order statuses) are only on the v2 API, so these requests are sent through `BigcommerceHttp::managementV2()`. The v3 order endpoints (payments, refunds, metafields, settings) are covered in the [Orders](#orders) section.
+
+#### Orders
+
+**Get all Orders**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrdersRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrdersRequest(
+    queryParams: ['status_id' => 11, 'min_date_created' => '2026-01-01', 'sort' => 'date_created:desc', 'limit' => 50],
+));
+
+$result = $response->json();
+```
+
+**Get the store's current system time**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Store\GetStoreTimeRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetStoreTimeRequest());
+**Create a Customer Group**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Customers\CreateCustomerGroupRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new CreateCustomerGroupRequest(
+    payload: ['name' => 'Wholesale', 'discount_rules' => [['type' => 'all', 'method' => 'percent', 'amount' => '10.0000']]],
+));
+```
+
+**Get a count of Customer Groups**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Customers\GetCustomerGroupsCountRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetCustomerGroupsCountRequest());
+
+$result = $response->json();
+```
+
+**Get Store Metafields**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Store\GetStoreMetafieldsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetStoreMetafieldsRequest(
+    queryParams: ['namespace' => 'Warehouse'],
+**Get a single Customer Group**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Customers\GetCustomerGroupRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetCustomerGroupRequest(
+    groupId: 2,
+**Create an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\CreateOrderRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new CreateOrderRequest(
+    payload: ['customer_id' => 0, 'billing_address' => ['first_name' => 'Jane', 'last_name' => 'Doe', 'email' => 'jane@example.com', 'country_iso2' => 'AU'], 'products' => [['product_id' => 123, 'quantity' => 1]]],
+));
+```
+
+**Get a count of Orders, broken down by status**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrdersCountRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrdersCountRequest(
+    queryParams: ['min_date_created' => '2026-01-01'],
+));
+
+$result = $response->json();
+```
+
+**Update a Customer Group**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Customers\UpdateCustomerGroupRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new UpdateCustomerGroupRequest(
+    groupId: 2,
+    payload: ['name' => 'Wholesale (AU)'],
+));
+```
+
+**Delete a Customer Group**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Customers\DeleteCustomerGroupRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new DeleteCustomerGroupRequest(
+    groupId: 2,
+));
+```
+
+#### Segments
+
+**Get all Segments**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\GetSegmentsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetSegmentsRequest(
+    queryParams: ['id:in' => '1f4a2b7c-5d6e-4f80-9a1b-2c3d4e5f6a7b'],
+**Get a single Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderRequest(
+    orderId: 100,
+    queryParams: ['include' => 'consignments'],
+));
+
+$result = $response->json();
+```
+
+**Update an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\UpdateOrderRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new UpdateOrderRequest(
+    orderId: 100,
+    payload: ['status_id' => 2, 'staff_notes' => 'Shipped via express'],
+));
+```
+
+**Archive an Order**
+
+BigCommerce archives rather than permanently deletes the order.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\ArchiveOrderRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new ArchiveOrderRequest(
+    orderId: 100,
+));
+```
+
+**Get the products on an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderProductsRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderProductsRequest(
+    orderId: 100,
+    queryParams: ['limit' => 50],
+));
+
+$result = $response->json();
+```
+
+**Get a single product on an Order**
+
+`productId` is the order product ID, not the catalog product ID.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderProductRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderProductRequest(
+    orderId: 100,
+    productId: 123,
+));
+
+$result = $response->json();
+```
+
+**Get the coupons applied to an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderCouponsRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderCouponsRequest(
+    orderId: 100,
+    queryParams: ['limit' => 50],
+));
+
+$result = $response->json();
+```
+
+**Get the taxes applied to an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderTaxesRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderTaxesRequest(
+    orderId: 100,
+    queryParams: ['limit' => 50],
+));
+
+$result = $response->json();
+```
+
+**Get the messages on an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderMessagesRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderMessagesRequest(
+    orderId: 100,
+    queryParams: ['limit' => 50],
+));
+
+$result = $response->json();
+```
+
+**Get the fees on an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderFeesRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderFeesRequest(
+    orderId: 100,
+));
+
+$result = $response->json();
+```
+
+#### Order Shipping Addresses and Consignments
+
+**Get an Order's shipping addresses**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderShippingAddressesRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderShippingAddressesRequest(
+    orderId: 100,
+    queryParams: ['limit' => 50],
+));
+
+$result = $response->json();
+```
+
+**Get a single shipping address on an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderShippingAddressRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderShippingAddressRequest(
+    orderId: 100,
+    shippingAddressId: 9,
+));
+
+$result = $response->json();
+```
+
+**Update a shipping address on an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\UpdateOrderShippingAddressRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new UpdateOrderShippingAddressRequest(
+    orderId: 100,
+    shippingAddressId: 9,
+    payload: ['street_1' => '1 Example St', 'city' => 'Melbourne', 'zip' => '3000'],
+));
+```
+
+**Get the shipping quotes for a shipping address on an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderShippingQuotesRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderShippingQuotesRequest(
+    orderId: 100,
+    shippingAddressId: 9,
+));
+
+$result = $response->json();
+```
+
+**Get an Order's consignments**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderConsignmentsRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderConsignmentsRequest(
+    orderId: 100,
+    queryParams: ['include' => 'line_items'],
+));
+
+$result = $response->json();
+```
+
+**Get the shipping quotes for a shipping consignment on an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderConsignmentShippingQuotesRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderConsignmentShippingQuotesRequest(
+    orderId: 100,
+    consignmentId: 8,
+));
+
+$result = $response->json();
+```
+
+#### Order Shipments
+
+**Get an Order's shipments**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderShipmentsRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderShipmentsRequest(
+    orderId: 100,
+    queryParams: ['limit' => 50],
+));
+
+$result = $response->json();
+```
+
+**Create a shipment for an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\CreateOrderShipmentRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new CreateOrderShipmentRequest(
+    orderId: 100,
+    payload: ['order_address_id' => 9, 'tracking_number' => 'TRACK123', 'shipping_provider' => 'auspost', 'items' => [['order_product_id' => 194, 'quantity' => 1]]],
+));
+```
+
+**Delete all shipments on an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\DeleteOrderShipmentsRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new DeleteOrderShipmentsRequest(
+    orderId: 100,
+));
+```
+
+**Get a count of an Order's shipments**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderShipmentsCountRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderShipmentsCountRequest(
+    orderId: 100,
+));
+
+$result = $response->json();
+```
+
+**Get a single shipment on an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderShipmentRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderShipmentRequest(
+    orderId: 100,
+    shipmentId: 5,
+));
+
+$result = $response->json();
+```
+
+**Update a shipment on an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\UpdateOrderShipmentRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new UpdateOrderShipmentRequest(
+    orderId: 100,
+    shipmentId: 5,
+    payload: ['tracking_number' => 'TRACK456'],
+));
+```
+
+**Delete a shipment on an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\DeleteOrderShipmentRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new DeleteOrderShipmentRequest(
+    orderId: 100,
+    shipmentId: 5,
+));
+```
+
+#### Order Statuses
+
+**Get all Order Statuses**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderStatusesRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderStatusesRequest());
+
+$result = $response->json();
+```
+
+**Get a single Order Status**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders\GetOrderStatusRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetOrderStatusRequest(
+    statusId: 11,
+));
+
+$result = $response->json();
+```
+
+### Price Lists
+
+Price lists override variant prices per currency, and are assigned to customer groups and/or channels (for example wholesale pricing).
+
+#### Price Lists
+
+**Get all Price Lists**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\GetPriceListsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetPriceListsRequest(
+    queryParams: ['name:like' => 'Wholesale'],
+### Product Variant Metafields
+
+Metafields store custom key-value data against individual variants, for example a warehouse bin or a supplier code.
+
+#### Variant Metafields
+
+**Get Variant Metafields**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductVariantMetafieldsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetProductVariantMetafieldsRequest(
+    productId: 123,
+    variantId: 456,
+    queryParams: ['namespace' => 'Warehouse'],
+### Product Options and Modifiers
+
+**Variant options** (for example size or colour) combine to form a product's variants. **Modifiers** are extra choices that don't create variants, such as a gift message or engraving text, and can adjust price or weight.
+
+#### Variant Options
+
+**Get all Variant Options for a Product**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductOptionsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetProductOptionsRequest(
+    productId: 123,
+    queryParams: ['limit' => 50],
 ### Brands
 
 Brands group products by manufacturer and can be used for storefront navigation and filtering.
@@ -2453,6 +2988,256 @@ use RobMellett\BigcommerceHttp\Requests\Management\Webhooks\GetWebhookRequest;
 
 $response = BigcommerceHttp::management()->send(new GetWebhookRequest(
     webhookId: 22,
+**Create multiple Store Metafields**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Store\CreateStoreMetafieldsRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateStoreMetafieldsRequest(
+    data: [['namespace' => 'Warehouse', 'key' => 'Location', 'value' => 'A1', 'permission_set' => 'write']],
+));
+```
+
+**Update multiple Store Metafields**
+**Create a Promotion**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\CreatePromotionRequest;
+
+$response = BigcommerceHttp::management()->send(new CreatePromotionRequest(
+    payload: ['name' => '10% off orders over $100', 'redemption_type' => 'AUTOMATIC', 'rules' => [['action' => ['cart_value' => ['discount' => ['percentage_amount' => 10]]], 'condition' => ['cart' => ['minimum_spend' => 100]]]]],
+));
+```
+
+**Delete multiple Promotions**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\DeletePromotionsRequest;
+
+$response = BigcommerceHttp::management()->send(new DeletePromotionsRequest(
+    queryParams: ['id:in' => '12,13'],
+));
+```
+
+**Archive multiple Promotions**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\ArchivePromotionsRequest;
+
+$response = BigcommerceHttp::management()->send(new ArchivePromotionsRequest(
+    ids: [12, 13],
+));
+```
+
+**Unarchive multiple Promotions**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\UnarchivePromotionsRequest;
+
+$response = BigcommerceHttp::management()->send(new UnarchivePromotionsRequest(
+    ids: [12, 13],
+));
+```
+
+**Get the latest asynchronous Promotion task**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\GetLatestPromotionTaskRequest;
+
+$response = BigcommerceHttp::management()->send(new GetLatestPromotionTaskRequest());
+**Create Segments**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\CreateSegmentsRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateSegmentsRequest(
+    data: [['name' => 'VIP', 'description' => 'Top spenders']],
+));
+```
+
+**Update Segments**
+**Create a Price List**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\CreatePriceListRequest;
+
+$response = BigcommerceHttp::management()->send(new CreatePriceListRequest(
+    payload: ['name' => 'Wholesale', 'active' => true],
+));
+```
+
+**Delete Price Lists matching the given filters**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\DeletePriceListsRequest;
+
+$response = BigcommerceHttp::management()->send(new DeletePriceListsRequest(
+    queryParams: ['id:in' => '3,4'],
+));
+```
+
+**Get a single Price List**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\GetPriceListRequest;
+
+$response = BigcommerceHttp::management()->send(new GetPriceListRequest(
+    priceListId: 3,
+));
+
+$result = $response->json('data');
+```
+
+**Get a single Promotion**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\GetPromotionRequest;
+
+$response = BigcommerceHttp::management()->send(new GetPromotionRequest(
+    promotionId: 12,
+**Update a Price List**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\UpdatePriceListRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdatePriceListRequest(
+    priceListId: 3,
+    payload: ['name' => 'Wholesale (AU)', 'active' => false],
+));
+```
+
+**Delete a Price List**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\DeletePriceListRequest;
+
+$response = BigcommerceHttp::management()->send(new DeletePriceListRequest(
+    priceListId: 3,
+));
+```
+
+#### Price List Records
+
+**Get all records in a Price List**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\GetPriceListRecordsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetPriceListRecordsRequest(
+    priceListId: 3,
+    queryParams: ['currency' => 'aud', 'sku:in' => 'SM-13-RED'],
+));
+
+$result = $response->json('data');
+```
+
+**Create records in a Price List**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\CreatePriceListRecordsRequest;
+
+$response = BigcommerceHttp::management()->send(new CreatePriceListRecordsRequest(
+    priceListId: 3,
+    data: [['variant_id' => 456, 'currency' => 'aud', 'price' => 18.5]],
+));
+```
+
+**Create or update records in a Price List**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\UpsertPriceListRecordsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpsertPriceListRecordsRequest(
+    priceListId: 3,
+    data: [['variant_id' => 456, 'currency' => 'aud', 'price' => 17.5, 'sale_price' => 15]],
+));
+```
+
+**Delete records from a Price List matching the given filters**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\DeletePriceListRecordsRequest;
+
+$response = BigcommerceHttp::management()->send(new DeletePriceListRecordsRequest(
+    priceListId: 3,
+    queryParams: ['variant_id:in' => '456,457'],
+));
+```
+
+**Get a Variant's records in a Price List, across currencies**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\GetPriceListRecordsByVariantRequest;
+
+$response = BigcommerceHttp::management()->send(new GetPriceListRecordsByVariantRequest(
+    priceListId: 3,
+    variantId: 456,
+    queryParams: ['limit' => 50],
+**Create a Variant Metafield**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\CreateProductVariantMetafieldRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateProductVariantMetafieldRequest(
+    productId: 123,
+    variantId: 456,
+    namespace: 'Warehouse',
+    key: 'Location',
+    value: 'A1',
+    permissionSet: 'write',
+));
+```
+
+**Get a Variant Metafield**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductVariantMetafieldRequest;
+
+$response = BigcommerceHttp::management()->send(new GetProductVariantMetafieldRequest(
+    productId: 123,
+    variantId: 456,
+    metafieldId: 42,
+**Create a Variant Option**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\CreateProductOptionRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateProductOptionRequest(
+    productId: 123,
+    payload: ['display_name' => 'Size', 'type' => 'rectangles', 'option_values' => [['label' => 'Small', 'sort_order' => 0], ['label' => 'Large', 'sort_order' => 1]]],
+));
+```
+
+**Get a single Variant Option**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductOptionRequest;
+
+$response = BigcommerceHttp::management()->send(new GetProductOptionRequest(
+    productId: 123,
+    optionId: 151,
 **Create a Brand**
 
 ```php
@@ -2579,6 +3364,124 @@ use RobMellett\BigcommerceHttp\Requests\Management\Webhooks\GetWebhooksAdminRequ
 
 $response = BigcommerceHttp::management()->send(new GetWebhooksAdminRequest(
     queryParams: ['is_active' => false],
+**Update a Promotion**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\UpdatePromotionRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdatePromotionRequest(
+    promotionId: 12,
+    payload: ['status' => 'DISABLED'],
+));
+```
+
+**Delete a Promotion**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\DeletePromotionRequest;
+
+$response = BigcommerceHttp::management()->send(new DeletePromotionRequest(
+    promotionId: 12,
+));
+```
+
+#### Coupon Codes
+
+**Get the coupon codes for a Promotion**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\GetPromotionCodesRequest;
+
+$response = BigcommerceHttp::management()->send(new GetPromotionCodesRequest(
+    promotionId: 12,
+**Get a Variant's record in a Price List for one currency**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\GetPriceListRecordRequest;
+
+$response = BigcommerceHttp::management()->send(new GetPriceListRecordRequest(
+    priceListId: 3,
+    variantId: 456,
+    currencyCode: 'USD',
+**Update a Variant Metafield**
+
+Only the fields you pass are sent.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\UpdateProductVariantMetafieldRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateProductVariantMetafieldRequest(
+    productId: 123,
+    variantId: 456,
+    metafieldId: 42,
+    value: 'B2',
+));
+```
+
+**Delete a Variant Metafield**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\DeleteProductVariantMetafieldRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteProductVariantMetafieldRequest(
+    productId: 123,
+    variantId: 456,
+    metafieldId: 42,
+));
+```
+
+#### Batch Variant Metafields
+
+**Get metafields across all Variants**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetVariantsMetafieldsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetVariantsMetafieldsRequest(
+**Update a Variant Option**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\UpdateProductOptionRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateProductOptionRequest(
+    productId: 123,
+    optionId: 151,
+    payload: ['display_name' => 'Pack size'],
+));
+```
+
+**Delete a Variant Option**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\DeleteProductOptionRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteProductOptionRequest(
+    productId: 123,
+    optionId: 151,
+));
+```
+
+#### Variant Option Values
+
+**Get all values of a Variant Option**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductOptionValuesRequest;
+
+$response = BigcommerceHttp::management()->send(new GetProductOptionValuesRequest(
+    productId: 123,
+    optionId: 151,
+    queryParams: ['limit' => 50],
 **Update a Brand**
 
 ```php
@@ -2695,6 +3598,170 @@ use RobMellett\BigcommerceHttp\Requests\Management\Webhooks\UpdateWebhooksAdminR
 
 $response = BigcommerceHttp::management()->send(new UpdateWebhooksAdminRequest(
     payload: ['emails' => ['dev@example.com']],
+**Create a coupon code for a Promotion**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\CreatePromotionCodeRequest;
+
+$response = BigcommerceHttp::management()->send(new CreatePromotionCodeRequest(
+    promotionId: 12,
+    payload: ['code' => 'SAVE10', 'max_uses' => 100, 'max_uses_per_customer' => 1],
+));
+```
+
+**Delete multiple coupon codes from a Promotion**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\DeletePromotionCodesRequest;
+
+$response = BigcommerceHttp::management()->send(new DeletePromotionCodesRequest(
+    promotionId: 12,
+    queryParams: ['id:in' => '77,78'],
+));
+```
+
+**Generate multiple coupon codes for a Promotion**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\GeneratePromotionCodesRequest;
+
+$response = BigcommerceHttp::management()->send(new GeneratePromotionCodesRequest(
+    promotionId: 12,
+    payload: ['batch_size' => 100, 'prefix' => 'XMAS-', 'max_uses' => 1],
+));
+```
+
+**Import coupon codes into a Promotion**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\ImportPromotionCodesRequest;
+
+$response = BigcommerceHttp::management()->send(new ImportPromotionCodesRequest(
+    promotionId: 12,
+    payload: ['codes' => ['SAVE10A', 'SAVE10B'], 'max_uses' => 1],
+));
+```
+
+**Reschedule multiple coupon codes on a Promotion**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\ReschedulePromotionCodesRequest;
+
+$response = BigcommerceHttp::management()->send(new ReschedulePromotionCodesRequest(
+    promotionId: 12,
+    payload: ['ids' => [77, 78], 'start_date' => '2026-12-20T00:00:00+00:00', 'end_date' => '2027-01-05T00:00:00+00:00'],
+));
+```
+
+**Get a coupon code by its code**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\GetPromotionCodeByCodeRequest;
+
+$response = BigcommerceHttp::management()->send(new GetPromotionCodeByCodeRequest(
+    queryParams: ['code' => 'SAVE10'],
+**Set a Variant's price in a Price List for one currency**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\SetPriceListRecordRequest;
+
+$response = BigcommerceHttp::management()->send(new SetPriceListRecordRequest(
+    priceListId: 3,
+    variantId: 456,
+    currencyCode: 'USD',
+    payload: ['price' => 17.5, 'sale_price' => 15],
+));
+```
+
+**Delete a Variant's record in a Price List for one currency**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\DeletePriceListRecordRequest;
+
+$response = BigcommerceHttp::management()->send(new DeletePriceListRecordRequest(
+    priceListId: 3,
+    variantId: 456,
+    currencyCode: 'USD',
+));
+```
+
+#### Batch Price List Records
+
+**Create records across multiple Price Lists**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\CreatePriceListsRecordsRequest;
+
+$response = BigcommerceHttp::management()->send(new CreatePriceListsRecordsRequest(
+    data: [['price_list_id' => 3, 'variant_id' => 456, 'currency' => 'aud', 'price' => 18.5]],
+));
+```
+
+**Create or update records across multiple Price Lists**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\UpsertPriceListsRecordsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpsertPriceListsRecordsRequest(
+    data: [['price_list_id' => 3, 'variant_id' => 456, 'currency' => 'aud', 'price' => 17.5]],
+));
+```
+
+#### Price List Assignments
+
+**Get Price List assignments**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\GetPriceListAssignmentsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetPriceListAssignmentsRequest(
+    queryParams: ['price_list_id' => 3],
+**Create multiple Variant Metafields**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\CreateVariantsMetafieldsRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateVariantsMetafieldsRequest(
+    data: [['resource_id' => 456, 'namespace' => 'Warehouse', 'key' => 'Location', 'value' => 'A1', 'permission_set' => 'write']],
+));
+```
+
+**Update multiple Variant Metafields**
+**Create a Variant Option value**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\CreateProductOptionValueRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateProductOptionValueRequest(
+    productId: 123,
+    optionId: 151,
+    payload: ['label' => 'Medium', 'sort_order' => 1],
+));
+```
+
+**Get a single Variant Option value**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductOptionValueRequest;
+
+$response = BigcommerceHttp::management()->send(new GetProductOptionValueRequest(
+    productId: 123,
+    optionId: 151,
+    valueId: 190,
 **Create a Brand Metafield**
 
 ```php
@@ -2753,6 +3820,107 @@ $response = BigcommerceHttp::management()->send(new GetCategoriesRequest(
 $result = $response->json('data');
 ```
 
+**Delete a coupon code by its code**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\DeletePromotionCodeByCodeRequest;
+
+$response = BigcommerceHttp::management()->send(new DeletePromotionCodeByCodeRequest(
+    queryParams: ['code' => 'SAVE10'],
+));
+```
+
+**Delete a coupon code by ID**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\DeletePromotionCodeRequest;
+
+$response = BigcommerceHttp::management()->send(new DeletePromotionCodeRequest(
+    promotionId: 12,
+    codeId: 77,
+));
+```
+
+#### Promotion Settings
+
+**Get global Promotion settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\GetPromotionSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetPromotionSettingsRequest());
+**Create Price List assignments**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\CreatePriceListAssignmentsRequest;
+
+$response = BigcommerceHttp::management()->send(new CreatePriceListAssignmentsRequest(
+    data: [['price_list_id' => 3, 'customer_group_id' => 2, 'channel_id' => 1]],
+));
+```
+
+**Delete Price List assignments matching the given filters**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\DeletePriceListAssignmentsRequest;
+
+$response = BigcommerceHttp::management()->send(new DeletePriceListAssignmentsRequest(
+    queryParams: ['price_list_id' => 3, 'customer_group_id' => 2],
+));
+```
+
+**Create or replace a Price List assignment**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\UpsertPriceListAssignmentRequest;
+
+$response = BigcommerceHttp::management()->send(new UpsertPriceListAssignmentRequest(
+    priceListId: 3,
+    payload: ['customer_group_id' => 2, 'channel_id' => 1],
+**Update a Variant Option value**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\UpdateProductOptionValueRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateProductOptionValueRequest(
+    productId: 123,
+    optionId: 151,
+    valueId: 190,
+    payload: ['label' => 'Medium (M)'],
+));
+```
+
+**Delete a Variant Option value**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\DeleteProductOptionValueRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteProductOptionValueRequest(
+    productId: 123,
+    optionId: 151,
+    valueId: 190,
+));
+```
+
+#### Modifiers
+
+**Get all Modifiers for a Product**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductModifiersRequest;
+
+$response = BigcommerceHttp::management()->send(new GetProductModifiersRequest(
+    productId: 123,
+    queryParams: ['limit' => 50],
 **Create a Category**
 
 ```php
@@ -2789,6 +3957,106 @@ $response = BigcommerceHttp::management()->send(new GetCategoryRequest(
 $result = $response->json('data');
 ```
 
+**Update global Promotion settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\UpdatePromotionSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdatePromotionSettingsRequest(
+    payload: ['promotions_triggered_by_codes_and_automatic_can_be_applied_together' => true],
+));
+```
+
+#### Coupons (v2)
+
+**Get all legacy Coupons**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Coupons\GetCouponsRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetCouponsRequest(
+    queryParams: ['code' => 'SAVE10'],
+));
+
+$result = $response->json();
+```
+
+**Create a legacy Coupon**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Coupons\CreateCouponRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new CreateCouponRequest(
+    payload: ['name' => '10% off', 'code' => 'SAVE10', 'type' => 'percentage_discount', 'amount' => '10', 'applies_to' => ['entity' => 'categories', 'ids' => [0]]],
+));
+```
+
+**Delete legacy Coupons matching the given filters**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Coupons\DeleteCouponsRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new DeleteCouponsRequest(
+    queryParams: ['id:in' => '15,16'],
+));
+```
+
+**Get a count of legacy Coupons**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Coupons\GetCouponsCountRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetCouponsCountRequest());
+
+$result = $response->json();
+```
+
+**Update a legacy Coupon**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Coupons\UpdateCouponRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new UpdateCouponRequest(
+    couponId: 15,
+    payload: ['enabled' => false],
+));
+```
+
+**Delete a legacy Coupon**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Coupons\DeleteCouponRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new DeleteCouponRequest(
+    couponId: 15,
+**Create a Modifier**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\CreateProductModifierRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateProductModifierRequest(
+    productId: 123,
+    payload: ['display_name' => 'Gift message', 'type' => 'text', 'required' => false],
+));
+```
+
+**Get a single Modifier**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductModifierRequest;
+
+$response = BigcommerceHttp::management()->send(new GetProductModifierRequest(
+    productId: 123,
+    modifierId: 206,
 **Update a Category**
 
 ```php
@@ -2836,6 +4104,43 @@ $response = BigcommerceHttp::management()->send(new GetCategoryProductSortOrderR
 $result = $response->json('data');
 ```
 
+**Update a Modifier**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\UpdateProductModifierRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateProductModifierRequest(
+    productId: 123,
+    modifierId: 206,
+    payload: ['required' => true],
+));
+```
+
+**Delete a Modifier**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\DeleteProductModifierRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteProductModifierRequest(
+    productId: 123,
+    modifierId: 206,
+));
+```
+
+#### Modifier Values
+
+**Get all values of a Modifier**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductModifierValuesRequest;
+
+$response = BigcommerceHttp::management()->send(new GetProductModifierValuesRequest(
+    productId: 123,
+    modifierId: 206,
+    queryParams: ['limit' => 50],
 **Update the product sort order for a Category**
 
 ```php
@@ -2864,6 +4169,29 @@ $response = BigcommerceHttp::management()->send(new GetCategoryMetafieldsRequest
 $result = $response->json('data');
 ```
 
+**Create a Modifier value**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\CreateProductModifierValueRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateProductModifierValueRequest(
+    productId: 123,
+    modifierId: 206,
+    payload: ['label' => 'Gift wrap', 'sort_order' => 0, 'adjusters' => ['price' => ['adjuster' => 'relative', 'adjuster_value' => 5]]],
+));
+```
+
+**Get a single Modifier value**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductModifierValueRequest;
+
+$response = BigcommerceHttp::management()->send(new GetProductModifierValueRequest(
+    productId: 123,
+    modifierId: 206,
+    valueId: 190,
 **Create a Category Metafield**
 
 ```php
@@ -2901,6 +4229,30 @@ $response = BigcommerceHttp::management()->send(new GetCategoryMetafieldRequest(
 $result = $response->json('data');
 ```
 
+**Update a Modifier value**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\UpdateProductModifierValueRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateProductModifierValueRequest(
+    productId: 123,
+    modifierId: 206,
+    valueId: 190,
+    payload: ['label' => 'Premium gift wrap'],
+));
+```
+
+**Delete a Modifier value**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\DeleteProductModifierValueRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteProductModifierValueRequest(
+    productId: 123,
+    modifierId: 206,
+    valueId: 190,
 **Update a Brand Metafield**
 **Update a Category Metafield**
 
@@ -2995,6 +4347,277 @@ Each item must include its `id`.
 
 ```php
 use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Store\UpdateStoreMetafieldsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateStoreMetafieldsRequest(
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\UpdateSegmentsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateSegmentsRequest(
+    data: [['id' => '1f4a2b7c-5d6e-4f80-9a1b-2c3d4e5f6a7b', 'name' => 'VIP (AU)']],
+));
+```
+
+**Delete Segments**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\DeleteSegmentsRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteSegmentsRequest(
+    queryParams: ['id:in' => '1f4a2b7c-5d6e-4f80-9a1b-2c3d4e5f6a7b'],
+));
+```
+
+**Get the Shopper Profiles in a Segment**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\GetSegmentShopperProfilesRequest;
+
+$response = BigcommerceHttp::management()->send(new GetSegmentShopperProfilesRequest(
+    segmentId: '1f4a2b7c-5d6e-4f80-9a1b-2c3d4e5f6a7b',
+    queryParams: ['limit' => 50],
+));
+
+$result = $response->json('data');
+```
+
+**Add Shopper Profiles to a Segment**
+
+Up to 50 shopper profile IDs per request.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\AddShopperProfilesToSegmentRequest;
+
+$response = BigcommerceHttp::management()->send(new AddShopperProfilesToSegmentRequest(
+    segmentId: '1f4a2b7c-5d6e-4f80-9a1b-2c3d4e5f6a7b',
+    ids: ['7a6b5c4d-3e2f-4a1b-8c9d-0e1f2a3b4c5d'],
+));
+```
+
+**Remove Shopper Profiles from a Segment**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\RemoveShopperProfilesFromSegmentRequest;
+
+$response = BigcommerceHttp::management()->send(new RemoveShopperProfilesFromSegmentRequest(
+    segmentId: '1f4a2b7c-5d6e-4f80-9a1b-2c3d4e5f6a7b',
+    queryParams: ['id:in' => '7a6b5c4d-3e2f-4a1b-8c9d-0e1f2a3b4c5d'],
+));
+```
+
+#### Shopper Profiles
+
+**Get all Shopper Profiles**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\GetShopperProfilesRequest;
+
+$response = BigcommerceHttp::management()->send(new GetShopperProfilesRequest(
+    queryParams: ['limit' => 50],
+));
+
+$result = $response->json('data');
+```
+
+**Create Shopper Profiles**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\CreateShopperProfilesRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateShopperProfilesRequest(
+    data: [['customer_id' => 11]],
+));
+```
+
+**Delete Shopper Profiles**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\DeleteShopperProfilesRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteShopperProfilesRequest(
+    queryParams: ['id:in' => '7a6b5c4d-3e2f-4a1b-8c9d-0e1f2a3b4c5d'],
+));
+```
+
+**Get the Segments a Shopper Profile belongs to**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\GetShopperProfileSegmentsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetShopperProfileSegmentsRequest(
+    shopperProfileId: '7a6b5c4d-3e2f-4a1b-8c9d-0e1f2a3b4c5d',
+    queryParams: ['limit' => 50],
+));
+
+$result = $response->json('data');
+```
+
+#### Subscribers
+
+**Get all Subscribers**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\GetSubscribersRequest;
+
+$response = BigcommerceHttp::management()->send(new GetSubscribersRequest(
+    queryParams: ['email' => 'jane@example.com'],
+));
+
+$result = $response->json('data');
+```
+
+**Create a Subscriber**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\CreateSubscriberRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateSubscriberRequest(
+    payload: ['email' => 'jane@example.com', 'first_name' => 'Jane', 'source' => 'storefront', 'channel_id' => 1],
+));
+```
+
+**Delete Subscribers matching the given filters**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\DeleteSubscribersRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteSubscribersRequest(
+    queryParams: ['email' => 'jane@example.com'],
+));
+```
+
+**Get a single Subscriber**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\GetSubscriberRequest;
+
+$response = BigcommerceHttp::management()->send(new GetSubscriberRequest(
+    subscriberId: 61,
+));
+
+$result = $response->json('data');
+```
+
+**Update a Subscriber**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\UpdateSubscriberRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateSubscriberRequest(
+    subscriberId: 61,
+    payload: ['first_name' => 'Janet'],
+));
+```
+
+**Delete a Subscriber**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\DeleteSubscriberRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteSubscriberRequest(
+    subscriberId: 61,
+));
+```
+
+#### Wishlists
+
+**Get all Wishlists**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\GetWishlistsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetWishlistsRequest(
+    queryParams: ['customer_id' => 11],
+));
+
+$result = $response->json('data');
+```
+
+**Create a Wishlist**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\CreateWishlistRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateWishlistRequest(
+    payload: ['customer_id' => 11, 'name' => 'Birthday', 'is_public' => false, 'items' => [['product_id' => 123, 'variant_id' => 456]]],
+));
+```
+
+**Get a single Wishlist**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\GetWishlistRequest;
+
+$response = BigcommerceHttp::management()->send(new GetWishlistRequest(
+    wishlistId: 30,
+));
+
+$result = $response->json('data');
+```
+
+**Update a Wishlist**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\UpdateWishlistRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateWishlistRequest(
+    wishlistId: 30,
+    payload: ['name' => 'Christmas', 'is_public' => true],
+));
+```
+
+**Delete a Wishlist**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\DeleteWishlistRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteWishlistRequest(
+    wishlistId: 30,
+));
+```
+
+**Add items to a Wishlist**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\AddWishlistItemsRequest;
+
+$response = BigcommerceHttp::management()->send(new AddWishlistItemsRequest(
+    wishlistId: 30,
+    payload: ['items' => [['product_id' => 124]]],
+));
+```
+
+**Delete an item from a Wishlist**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\DeleteWishlistItemRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteWishlistItemRequest(
+    wishlistId: 30,
+    itemId: 7,
+use RobMellett\BigcommerceHttp\Requests\Management\Products\UpdateVariantsMetafieldsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateVariantsMetafieldsRequest(
 use RobMellett\BigcommerceHttp\Requests\Management\Brands\UpdateBrandsMetafieldsRequest;
 
 $response = BigcommerceHttp::management()->send(new UpdateBrandsMetafieldsRequest(
@@ -3005,6 +4628,962 @@ $response = BigcommerceHttp::management()->send(new UpdateCategoriesMetafieldsRe
 ));
 ```
 
+**Delete multiple Store Metafields**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Store\DeleteStoreMetafieldsRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteStoreMetafieldsRequest(
+    ids: [42, 43],
+));
+```
+
+**Get a Store Metafield**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Store\GetStoreMetafieldRequest;
+
+$response = BigcommerceHttp::management()->send(new GetStoreMetafieldRequest(
+    metafieldId: 42,
+));
+
+$result = $response->json('data');
+```
+
+**Update a Store Metafield**
+
+Only the fields you pass are sent.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Store\UpdateStoreMetafieldRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateStoreMetafieldRequest(
+    metafieldId: 42,
+    value: 'B2',
+));
+```
+
+**Delete a Store Metafield**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Store\DeleteStoreMetafieldRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteStoreMetafieldRequest(
+    metafieldId: 42,
+));
+```
+
+#### Currencies (v2)
+
+**Get all Currencies**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Currencies\GetCurrenciesRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetCurrenciesRequest(
+    queryParams: ['limit' => 50],
+));
+
+$result = $response->json();
+```
+
+**Create a Currency**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Currencies\CreateCurrencyRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new CreateCurrencyRequest(
+    payload: ['currency_code' => 'NZD', 'country_iso2' => 'NZ', 'currency_exchange_rate' => '1.0900', 'token' => '$', 'enabled' => true],
+));
+```
+
+**Get a single Currency**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Currencies\GetCurrencyRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetCurrencyRequest(
+    currencyId: 2,
+));
+
+$result = $response->json();
+```
+
+**Update a Currency**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Currencies\UpdateCurrencyRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new UpdateCurrencyRequest(
+    currencyId: 2,
+    payload: ['currency_exchange_rate' => '1.1000'],
+));
+```
+
+**Delete a Currency**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Currencies\DeleteCurrencyRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new DeleteCurrencyRequest(
+    currencyId: 2,
+));
+```
+
+#### Shipping Zones and Methods (v2)
+
+**Get all Shipping Zones**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Shipping\GetShippingZonesRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetShippingZonesRequest());
+
+$result = $response->json();
+```
+
+**Create a Shipping Zone**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Shipping\CreateShippingZoneRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new CreateShippingZoneRequest(
+    payload: ['name' => 'Australia', 'type' => 'country', 'locations' => [['country_iso2' => 'AU']]],
+));
+```
+
+**Get a single Shipping Zone**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Shipping\GetShippingZoneRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetShippingZoneRequest(
+    zoneId: 3,
+));
+
+$result = $response->json();
+```
+
+**Update a Shipping Zone**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Shipping\UpdateShippingZoneRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new UpdateShippingZoneRequest(
+    zoneId: 3,
+    payload: ['name' => 'Australia (mainland)'],
+));
+```
+
+**Delete a Shipping Zone**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Shipping\DeleteShippingZoneRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new DeleteShippingZoneRequest(
+    zoneId: 3,
+));
+```
+
+**Get the Shipping Methods in a zone**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Shipping\GetShippingMethodsRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetShippingMethodsRequest(
+    zoneId: 3,
+));
+
+$result = $response->json();
+```
+
+**Create a Shipping Method in a zone**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Shipping\CreateShippingMethodRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new CreateShippingMethodRequest(
+    zoneId: 3,
+    payload: ['name' => 'Flat rate', 'type' => 'perorder', 'settings' => ['rate' => 9.95], 'enabled' => true],
+));
+```
+
+**Get a single Shipping Method**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Shipping\GetShippingMethodRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetShippingMethodRequest(
+    zoneId: 3,
+    methodId: 6,
+));
+
+$result = $response->json();
+```
+
+**Update a Shipping Method**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Shipping\UpdateShippingMethodRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new UpdateShippingMethodRequest(
+    zoneId: 3,
+    methodId: 6,
+    payload: ['settings' => ['rate' => 12.95]],
+));
+```
+
+**Delete a Shipping Method**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Shipping\DeleteShippingMethodRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new DeleteShippingMethodRequest(
+    zoneId: 3,
+    methodId: 6,
+));
+```
+
+**Connect a shipping carrier**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Shipping\CreateShippingCarrierConnectionRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new CreateShippingCarrierConnectionRequest(
+    payload: ['carrier_id' => 'auspost', 'connection' => ['auth_key' => 'xxxx', 'test_mode' => false]],
+));
+```
+
+**Update a shipping carrier connection**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Shipping\UpdateShippingCarrierConnectionRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new UpdateShippingCarrierConnectionRequest(
+    payload: ['carrier_id' => 'auspost', 'connection' => ['test_mode' => true]],
+));
+```
+
+**Disconnect a shipping carrier**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Shipping\DeleteShippingCarrierConnectionRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new DeleteShippingCarrierConnectionRequest(
+    payload: ['carrier_id' => 'auspost'],
+));
+```
+
+#### Shipping Settings (v3)
+
+**Get global shipping settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Shipping\GetShippingSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetShippingSettingsRequest());
+
+$result = $response->json('data');
+```
+
+**Update global shipping settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Shipping\UpdateShippingSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateShippingSettingsRequest(
+    payload: ['checkout' => ['shipping_quotes' => ['enabled' => true]]],
+));
+```
+
+**Get a channel's shipping settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Shipping\GetChannelShippingSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetChannelShippingSettingsRequest(
+    channelId: 1,
+));
+
+$result = $response->json('data');
+```
+
+**Update a channel's shipping settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Shipping\UpdateChannelShippingSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateChannelShippingSettingsRequest(
+    channelId: 1,
+    payload: ['checkout' => ['shipping_quotes' => ['enabled' => false]]],
+));
+```
+
+**Get customs information for products**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Shipping\GetProductsCustomsInformationRequest;
+
+$response = BigcommerceHttp::management()->send(new GetProductsCustomsInformationRequest(
+    queryParams: ['product_id:in' => '123,124'],
+));
+
+$result = $response->json('data');
+```
+
+**Create or update customs information for products**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Shipping\UpsertProductsCustomsInformationRequest;
+
+$response = BigcommerceHttp::management()->send(new UpsertProductsCustomsInformationRequest(
+    data: [['product_id' => 123, 'country_of_origin' => 'AU', 'commodity_description' => 'Notebook', 'international_shipping' => true, 'hs_codes' => ['ALL' => '4820.10']]],
+));
+```
+
+**Delete customs information for products**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Shipping\DeleteProductsCustomsInformationRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteProductsCustomsInformationRequest(
+    queryParams: ['product_id:in' => '123,124'],
+));
+```
+
+#### Tax
+
+**Get all Tax Zones**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Tax\GetTaxZonesRequest;
+
+$response = BigcommerceHttp::management()->send(new GetTaxZonesRequest(
+    queryParams: ['limit' => 50],
+));
+
+$result = $response->json('data');
+```
+
+**Create Tax Zones**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Tax\CreateTaxZonesRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateTaxZonesRequest(
+    data: [['name' => 'Australia', 'enabled' => true, 'locations' => [['country_code' => 'AU']]]],
+));
+```
+
+**Update Tax Zones**
+
+Each item must include its `id`.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Tax\UpdateTaxZonesRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateTaxZonesRequest(
+    data: [['id' => 3, 'enabled' => false]],
+));
+```
+
+**Delete Tax Zones**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Tax\DeleteTaxZonesRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteTaxZonesRequest(
+    queryParams: ['id:in' => '3,4'],
+));
+```
+
+**Get all Tax Rates**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Tax\GetTaxRatesRequest;
+
+$response = BigcommerceHttp::management()->send(new GetTaxRatesRequest(
+    queryParams: ['tax_zone_id:in' => '3'],
+));
+
+$result = $response->json('data');
+```
+
+**Create Tax Rates**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Tax\CreateTaxRatesRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateTaxRatesRequest(
+    data: [['tax_zone_id' => 3, 'name' => 'GST', 'enabled' => true, 'class_rates' => [['rate' => 10, 'tax_class_id' => 0]]]],
+));
+```
+
+**Update Tax Rates**
+
+Each item must include its `id`.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Tax\UpdateTaxRatesRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateTaxRatesRequest(
+    data: [['id' => 1, 'name' => 'GST (10%)']],
+));
+```
+
+**Delete Tax Rates**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Tax\DeleteTaxRatesRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteTaxRatesRequest(
+    queryParams: ['id:in' => '1,2'],
+));
+```
+
+**Get tax settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Tax\GetTaxSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetTaxSettingsRequest());
+
+$result = $response->json('data');
+```
+
+**Update tax settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Tax\UpdateTaxSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateTaxSettingsRequest(
+    payload: ['tax_entered_with_prices' => true],
+));
+```
+
+#### Settings
+
+**Get all web analytics providers**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\GetAnalyticsProvidersRequest;
+
+$response = BigcommerceHttp::management()->send(new GetAnalyticsProvidersRequest(
+    queryParams: ['channel_id' => 1],
+));
+
+$result = $response->json('data');
+```
+
+**Get a web analytics provider**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\GetAnalyticsProviderRequest;
+
+$response = BigcommerceHttp::management()->send(new GetAnalyticsProviderRequest(
+    settingId: 1,
+    queryParams: ['channel_id' => 1],
+));
+
+$result = $response->json('data');
+```
+
+**Update a web analytics provider**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\UpdateAnalyticsProviderRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateAnalyticsProviderRequest(
+    settingId: 1,
+    payload: ['enabled' => true, 'data_tag_enabled' => true],
+    queryParams: ['channel_id' => 1],
+));
+```
+
+**Get catalog settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\GetCatalogSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetCatalogSettingsRequest(
+    queryParams: ['channel_id' => 1],
+));
+
+$result = $response->json('data');
+```
+
+**Update catalog settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\UpdateCatalogSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateCatalogSettingsRequest(
+    payload: ['product_breadcrumbs' => 'show-one'],
+    queryParams: ['channel_id' => 1],
+));
+```
+
+**Get transactional email settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\GetEmailStatusesSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetEmailStatusesSettingsRequest(
+    queryParams: ['channel_id' => 1],
+));
+
+$result = $response->json('data');
+```
+
+**Update transactional email settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\UpdateEmailStatusesSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateEmailStatusesSettingsRequest(
+    payload: ['account_details_changed' => true],
+    queryParams: ['channel_id' => 1],
+));
+```
+
+**Get inventory settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\GetInventorySettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetInventorySettingsRequest(
+    queryParams: ['channel_id' => 1],
+));
+
+$result = $response->json('data');
+```
+
+**Update inventory settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\UpdateInventorySettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateInventorySettingsRequest(
+    payload: ['product_out_of_stock_behavior' => 'label_option'],
+    queryParams: ['channel_id' => 1],
+));
+```
+
+**Get inventory notification settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\GetInventoryNotificationsSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetInventoryNotificationsSettingsRequest(
+    queryParams: ['channel_id' => 1],
+));
+
+$result = $response->json('data');
+```
+
+**Update inventory notification settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\UpdateInventoryNotificationsSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateInventoryNotificationsSettingsRequest(
+    payload: ['low_stock_notification_address' => ['ops@example.com']],
+    queryParams: ['channel_id' => 1],
+));
+```
+
+**Get logo settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\GetLogoSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetLogoSettingsRequest(
+    queryParams: ['channel_id' => 1],
+));
+
+$result = $response->json('data');
+```
+
+**Update logo settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\UpdateLogoSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateLogoSettingsRequest(
+    payload: ['logo_type' => 'text', 'logo_text' => 'My Store'],
+    queryParams: ['channel_id' => 1],
+));
+```
+
+**Get enabled storefront search filter settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\GetSearchFiltersSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetSearchFiltersSettingsRequest(
+    queryParams: ['channel_id' => 1],
+));
+
+$result = $response->json('data');
+```
+
+**Update enabled storefront search filter settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\UpdateSearchFiltersSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateSearchFiltersSettingsRequest(
+    payload: [['id' => 'price', 'display_name' => 'Price', 'type' => 'price']],
+    queryParams: ['channel_id' => 1],
+));
+```
+
+**Get available storefront search filters**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\GetAvailableSearchFiltersRequest;
+
+$response = BigcommerceHttp::management()->send(new GetAvailableSearchFiltersRequest(
+    queryParams: ['channel_id' => 1],
+));
+
+$result = $response->json('data');
+```
+
+**Get contextual storefront search filter settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\GetSearchFilterContextsSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetSearchFilterContextsSettingsRequest(
+    queryParams: ['channel_id' => 1],
+));
+
+$result = $response->json('data');
+```
+
+**Update contextual storefront search filter settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\UpdateSearchFilterContextsSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateSearchFilterContextsSettingsRequest(
+    payload: [['channel_id' => 1, 'category_id' => 18, 'data' => [['id' => 'price', 'type' => 'price']]]],
+    queryParams: ['channel_id' => 1],
+));
+```
+
+**Get store locale settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\GetStoreLocaleSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetStoreLocaleSettingsRequest(
+    queryParams: ['channel_id' => 1],
+));
+
+$result = $response->json('data');
+```
+
+**Update store locale settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\UpdateStoreLocaleSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateStoreLocaleSettingsRequest(
+    payload: ['default_shopper_language' => 'en-AU'],
+    queryParams: ['channel_id' => 1],
+));
+```
+
+**Get store profile settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\GetStoreProfileSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetStoreProfileSettingsRequest(
+    queryParams: ['channel_id' => 1],
+));
+
+$result = $response->json('data');
+```
+
+**Update store profile settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\UpdateStoreProfileSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateStoreProfileSettingsRequest(
+    payload: ['store_name' => 'My Store', 'store_email' => 'hello@example.com'],
+    queryParams: ['channel_id' => 1],
+));
+```
+
+**Get units of measurement settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\GetUnitsOfMeasurementSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetUnitsOfMeasurementSettingsRequest(
+    queryParams: ['channel_id' => 1],
+));
+
+$result = $response->json('data');
+```
+
+**Update units of measurement settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\UpdateUnitsOfMeasurementSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateUnitsOfMeasurementSettingsRequest(
+    payload: ['weight_measurement' => 'Kilograms', 'length_measurement' => 'Centimeters'],
+    queryParams: ['channel_id' => 1],
+));
+```
+
+**Get storefront category settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\GetStorefrontCategorySettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetStorefrontCategorySettingsRequest(
+    queryParams: ['channel_id' => 1],
+));
+
+$result = $response->json('data');
+```
+
+**Update storefront category settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\UpdateStorefrontCategorySettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateStorefrontCategorySettingsRequest(
+    payload: ['default_product_sort' => 'featured'],
+    queryParams: ['channel_id' => 1],
+));
+```
+
+**Get storefront product settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\GetStorefrontProductSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetStorefrontProductSettingsRequest(
+    queryParams: ['channel_id' => 1],
+));
+
+$result = $response->json('data');
+```
+
+**Update storefront product settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\UpdateStorefrontProductSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateStorefrontProductSettingsRequest(
+    payload: ['show_product_price' => true],
+    queryParams: ['channel_id' => 1],
+));
+```
+
+**Get storefront robots.txt settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\GetStorefrontRobotsTxtSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetStorefrontRobotsTxtSettingsRequest(
+    queryParams: ['channel_id' => 1],
+));
+
+$result = $response->json('data');
+```
+
+**Update storefront robots.txt settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\UpdateStorefrontRobotsTxtSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateStorefrontRobotsTxtSettingsRequest(
+    payload: ['robots_txt_ssl' => 'User-agent: *'],
+    queryParams: ['channel_id' => 1],
+));
+```
+
+**Get storefront search settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\GetStorefrontSearchSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetStorefrontSearchSettingsRequest(
+    queryParams: ['channel_id' => 1],
+));
+
+$result = $response->json('data');
+```
+
+**Update storefront search settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\UpdateStorefrontSearchSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateStorefrontSearchSettingsRequest(
+    payload: ['content_product_sort' => 'relevance'],
+    queryParams: ['channel_id' => 1],
+));
+```
+
+**Get storefront security settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\GetStorefrontSecuritySettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetStorefrontSecuritySettingsRequest(
+    queryParams: ['channel_id' => 1],
+));
+
+$result = $response->json('data');
+```
+
+**Update storefront security settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\UpdateStorefrontSecuritySettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateStorefrontSecuritySettingsRequest(
+    payload: ['hsts' => ['enabled' => true, 'max_age' => 31536000]],
+    queryParams: ['channel_id' => 1],
+));
+```
+
+**Get storefront SEO settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\GetStorefrontSeoSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetStorefrontSeoSettingsRequest(
+    queryParams: ['channel_id' => 1],
+));
+
+$result = $response->json('data');
+```
+
+**Update storefront SEO settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\UpdateStorefrontSeoSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateStorefrontSeoSettingsRequest(
+    payload: ['page_title' => 'My Store', 'meta_description' => 'Quality goods'],
+    queryParams: ['channel_id' => 1],
+));
+```
+
+**Get storefront status settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\GetStorefrontStatusSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetStorefrontStatusSettingsRequest(
+    queryParams: ['channel_id' => 1],
+));
+
+$result = $response->json('data');
+```
+
+**Update storefront status settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Settings\UpdateStorefrontStatusSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateStorefrontStatusSettingsRequest(
+    payload: ['down_for_maintenance_message' => 'Back soon', 'prelaunch_password' => 'secret'],
+    queryParams: ['channel_id' => 1],
+**Delete multiple Variant Metafields**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\DeleteVariantsMetafieldsRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteVariantsMetafieldsRequest(
 **Delete multiple Brand Metafields**
 
 ```php

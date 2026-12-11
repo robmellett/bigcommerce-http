@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace RobMellett\BigcommerceHttp\Requests\Management\Customers;
+
+use Saloon\Enums\Method;
+use Saloon\Http\Request;
+
+/**
+ * Get a single Subscriber.
+ *
+ * @see https://developer.bigcommerce.com/docs/rest-management/subscribers
+ */
+class GetSubscriberRequest extends Request
+{
+    protected Method $method = Method::GET;
+
+    public function __construct(
+        protected readonly int $subscriberId,
+    ) {
+    }
+
+    public function resolveEndpoint(): string
+    {
+        return "/customers/subscribers/{$this->subscriberId}";
+    }
+}
