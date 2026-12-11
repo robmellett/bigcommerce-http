@@ -2372,6 +2372,20 @@ BigcommerceHttp::management()->send(new UpdateLocationsMetafieldsRequest(data: [
 BigcommerceHttp::management()->send(new DeleteLocationsMetafieldsRequest(ids: [42, 43]));
 ```
 
+### Promotions and Coupons
+
+Promotions (v3) are BigCommerce's current discount engine, covering automatic promotions and coupon promotions with their codes. Legacy coupons are on v2 and sent through `BigcommerceHttp::managementV2()`.
+
+#### Promotions
+
+**Get all Promotions**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\GetPromotionsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetPromotionsRequest(
+    queryParams: ['status' => 'ENABLED', 'redemption_type' => 'COUPON'],
 ### Customer Groups, Segments, Subscribers and Wishlists
 
 Customer groups (v2, sent through `BigcommerceHttp::managementV2()`) drive group pricing and category access. Segments and shopper profiles (v3) group shoppers for targeting promotions. Subscribers are newsletter sign-ups, and wishlists are customers' saved product lists.
@@ -2911,6 +2925,57 @@ $response = BigcommerceHttp::management()->send(new GetProductVariantsRequest(
 $result = $response->json('data');
 ```
 
+**Create a Promotion**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\CreatePromotionRequest;
+
+$response = BigcommerceHttp::management()->send(new CreatePromotionRequest(
+    payload: ['name' => '10% off orders over $100', 'redemption_type' => 'AUTOMATIC', 'rules' => [['action' => ['cart_value' => ['discount' => ['percentage_amount' => 10]]], 'condition' => ['cart' => ['minimum_spend' => 100]]]]],
+));
+```
+
+**Delete multiple Promotions**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\DeletePromotionsRequest;
+
+$response = BigcommerceHttp::management()->send(new DeletePromotionsRequest(
+    queryParams: ['id:in' => '12,13'],
+));
+```
+
+**Archive multiple Promotions**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\ArchivePromotionsRequest;
+
+$response = BigcommerceHttp::management()->send(new ArchivePromotionsRequest(
+    ids: [12, 13],
+));
+```
+
+**Unarchive multiple Promotions**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\UnarchivePromotionsRequest;
+
+$response = BigcommerceHttp::management()->send(new UnarchivePromotionsRequest(
+    ids: [12, 13],
+));
+```
+
+**Get the latest asynchronous Promotion task**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\GetLatestPromotionTaskRequest;
+
+$response = BigcommerceHttp::management()->send(new GetLatestPromotionTaskRequest());
 **Create Segments**
 
 ```php
@@ -2958,6 +3023,14 @@ $response = BigcommerceHttp::management()->send(new GetPriceListRequest(
 $result = $response->json('data');
 ```
 
+**Get a single Promotion**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\GetPromotionRequest;
+
+$response = BigcommerceHttp::management()->send(new GetPromotionRequest(
+    promotionId: 12,
 **Update a Price List**
 
 ```php
@@ -3181,6 +3254,39 @@ $response = BigcommerceHttp::management()->send(new GetProductVariantRequest(
 $result = $response->json('data');
 ```
 
+**Update a Promotion**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\UpdatePromotionRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdatePromotionRequest(
+    promotionId: 12,
+    payload: ['status' => 'DISABLED'],
+));
+```
+
+**Delete a Promotion**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\DeletePromotionRequest;
+
+$response = BigcommerceHttp::management()->send(new DeletePromotionRequest(
+    promotionId: 12,
+));
+```
+
+#### Coupon Codes
+
+**Get the coupon codes for a Promotion**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\GetPromotionCodesRequest;
+
+$response = BigcommerceHttp::management()->send(new GetPromotionCodesRequest(
+    promotionId: 12,
 **Get a Variant's record in a Price List for one currency**
 
 ```php
@@ -3374,6 +3480,74 @@ $response = BigcommerceHttp::management()->send(new GetVariantsRequest(
 $result = $response->json('data');
 ```
 
+**Create a coupon code for a Promotion**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\CreatePromotionCodeRequest;
+
+$response = BigcommerceHttp::management()->send(new CreatePromotionCodeRequest(
+    promotionId: 12,
+    payload: ['code' => 'SAVE10', 'max_uses' => 100, 'max_uses_per_customer' => 1],
+));
+```
+
+**Delete multiple coupon codes from a Promotion**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\DeletePromotionCodesRequest;
+
+$response = BigcommerceHttp::management()->send(new DeletePromotionCodesRequest(
+    promotionId: 12,
+    queryParams: ['id:in' => '77,78'],
+));
+```
+
+**Generate multiple coupon codes for a Promotion**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\GeneratePromotionCodesRequest;
+
+$response = BigcommerceHttp::management()->send(new GeneratePromotionCodesRequest(
+    promotionId: 12,
+    payload: ['batch_size' => 100, 'prefix' => 'XMAS-', 'max_uses' => 1],
+));
+```
+
+**Import coupon codes into a Promotion**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\ImportPromotionCodesRequest;
+
+$response = BigcommerceHttp::management()->send(new ImportPromotionCodesRequest(
+    promotionId: 12,
+    payload: ['codes' => ['SAVE10A', 'SAVE10B'], 'max_uses' => 1],
+));
+```
+
+**Reschedule multiple coupon codes on a Promotion**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\ReschedulePromotionCodesRequest;
+
+$response = BigcommerceHttp::management()->send(new ReschedulePromotionCodesRequest(
+    promotionId: 12,
+    payload: ['ids' => [77, 78], 'start_date' => '2026-12-20T00:00:00+00:00', 'end_date' => '2027-01-05T00:00:00+00:00'],
+));
+```
+
+**Get a coupon code by its code**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\GetPromotionCodeByCodeRequest;
+
+$response = BigcommerceHttp::management()->send(new GetPromotionCodeByCodeRequest(
+    queryParams: ['code' => 'SAVE10'],
 **Set a Variant's price in a Price List for one currency**
 
 ```php
@@ -3528,6 +3702,38 @@ $response = BigcommerceHttp::management()->send(new GetCategoriesRequest(
 $result = $response->json('data');
 ```
 
+**Delete a coupon code by its code**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\DeletePromotionCodeByCodeRequest;
+
+$response = BigcommerceHttp::management()->send(new DeletePromotionCodeByCodeRequest(
+    queryParams: ['code' => 'SAVE10'],
+));
+```
+
+**Delete a coupon code by ID**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\DeletePromotionCodeRequest;
+
+$response = BigcommerceHttp::management()->send(new DeletePromotionCodeRequest(
+    promotionId: 12,
+    codeId: 77,
+));
+```
+
+#### Promotion Settings
+
+**Get global Promotion settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\GetPromotionSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetPromotionSettingsRequest());
 **Create Price List assignments**
 
 ```php
@@ -3633,6 +3839,85 @@ $response = BigcommerceHttp::management()->send(new GetCategoryRequest(
 $result = $response->json('data');
 ```
 
+**Update global Promotion settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Promotions\UpdatePromotionSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdatePromotionSettingsRequest(
+    payload: ['promotions_triggered_by_codes_and_automatic_can_be_applied_together' => true],
+));
+```
+
+#### Coupons (v2)
+
+**Get all legacy Coupons**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Coupons\GetCouponsRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetCouponsRequest(
+    queryParams: ['code' => 'SAVE10'],
+));
+
+$result = $response->json();
+```
+
+**Create a legacy Coupon**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Coupons\CreateCouponRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new CreateCouponRequest(
+    payload: ['name' => '10% off', 'code' => 'SAVE10', 'type' => 'percentage_discount', 'amount' => '10', 'applies_to' => ['entity' => 'categories', 'ids' => [0]]],
+));
+```
+
+**Delete legacy Coupons matching the given filters**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Coupons\DeleteCouponsRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new DeleteCouponsRequest(
+    queryParams: ['id:in' => '15,16'],
+));
+```
+
+**Get a count of legacy Coupons**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Coupons\GetCouponsCountRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetCouponsCountRequest());
+
+$result = $response->json();
+```
+
+**Update a legacy Coupon**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Coupons\UpdateCouponRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new UpdateCouponRequest(
+    couponId: 15,
+    payload: ['enabled' => false],
+));
+```
+
+**Delete a legacy Coupon**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Coupons\DeleteCouponRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new DeleteCouponRequest(
+    couponId: 15,
 **Create a Modifier**
 
 ```php
