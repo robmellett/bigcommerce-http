@@ -2359,6 +2359,761 @@ BigcommerceHttp::management()->send(new UpdateLocationsMetafieldsRequest(data: [
 BigcommerceHttp::management()->send(new DeleteLocationsMetafieldsRequest(ids: [42, 43]));
 ```
 
+### Storefront Content
+
+Sites and routes (storefront URLs per channel), 301 redirects, web pages, scripts injected into storefront pages, Page Builder widgets, and Stencil themes.
+
+#### Sites and Routes
+
+**Get all Sites**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Sites\GetSitesRequest;
+
+$response = BigcommerceHttp::management()->send(new GetSitesRequest(
+    queryParams: ['channel_id:in' => '1'],
+));
+
+$result = $response->json('data');
+```
+
+**Create a Site**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Sites\CreateSiteRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateSiteRequest(
+    payload: ['url' => 'https://shop.example.com', 'channel_id' => 2],
+));
+```
+
+**Get a single Site**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Sites\GetSiteRequest;
+
+$response = BigcommerceHttp::management()->send(new GetSiteRequest(
+    siteId: 1000,
+    queryParams: ['include' => 'urls'],
+));
+
+$result = $response->json('data');
+```
+
+**Update a Site**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Sites\UpdateSiteRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateSiteRequest(
+    siteId: 1000,
+    payload: ['url' => 'https://www.example.com'],
+));
+```
+
+**Delete a Site**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Sites\DeleteSiteRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteSiteRequest(
+    siteId: 1000,
+));
+```
+
+**Get a Site's Routes**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Sites\GetSiteRoutesRequest;
+
+$response = BigcommerceHttp::management()->send(new GetSiteRoutesRequest(
+    siteId: 1000,
+    queryParams: ['type' => 'product'],
+));
+
+$result = $response->json('data');
+```
+
+**Create a Site Route**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Sites\CreateSiteRouteRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateSiteRouteRequest(
+    siteId: 1000,
+    payload: ['type' => 'product', 'matching' => '*', 'route' => '/p/{id}'],
+));
+```
+
+**Update a Site's Routes in batch**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Sites\UpdateSiteRoutesRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateSiteRoutesRequest(
+    siteId: 1000,
+    data: [['id' => 14, 'route' => '/products/{id}']],
+));
+```
+
+**Get a single Site Route**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Sites\GetSiteRouteRequest;
+
+$response = BigcommerceHttp::management()->send(new GetSiteRouteRequest(
+    siteId: 1000,
+    routeId: 14,
+));
+
+$result = $response->json('data');
+```
+
+**Update a Site Route**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Sites\UpdateSiteRouteRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateSiteRouteRequest(
+    siteId: 1000,
+    routeId: 14,
+    payload: ['route' => '/products/{id}'],
+));
+```
+
+**Delete a Site Route**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Sites\DeleteSiteRouteRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteSiteRouteRequest(
+    siteId: 1000,
+    routeId: 14,
+));
+```
+
+**Get a Site's SSL certificate**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Sites\GetSiteCertificateRequest;
+
+$response = BigcommerceHttp::management()->send(new GetSiteCertificateRequest(
+    siteId: 1000,
+));
+
+$result = $response->json('data');
+```
+
+**Upload or replace a Site's SSL certificate**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Sites\UpsertSiteCertificateRequest;
+
+$response = BigcommerceHttp::management()->send(new UpsertSiteCertificateRequest(
+    siteId: 1000,
+    payload: ['certificate' => '-----BEGIN CERTIFICATE-----...', 'private_key' => '-----BEGIN PRIVATE KEY-----...'],
+));
+```
+
+**Get SSL certificates across all Sites**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Sites\GetSiteCertificatesRequest;
+
+$response = BigcommerceHttp::management()->send(new GetSiteCertificatesRequest(
+    queryParams: ['limit' => 50],
+));
+
+$result = $response->json('data');
+```
+
+#### Redirects
+
+**Get all Redirects**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Redirects\GetRedirectsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetRedirectsRequest(
+    queryParams: ['site_id' => 1000, 'keyword' => 'old'],
+));
+
+$result = $response->json('data');
+```
+
+**Create or update Redirects**
+
+An existing redirect with the same `from_path` and `site_id` is overwritten.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Redirects\UpsertRedirectsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpsertRedirectsRequest(
+    data: [['from_path' => '/old-page', 'site_id' => 1000, 'to' => ['type' => 'url', 'url' => 'https://example.com/new-page']]],
+));
+```
+
+**Delete Redirects**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Redirects\DeleteRedirectsRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteRedirectsRequest(
+    queryParams: ['id:in' => '1,2'],
+));
+```
+
+**Get Redirect import/export jobs**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Redirects\GetRedirectImportExportJobsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetRedirectImportExportJobsRequest(
+    queryParams: ['limit' => 50],
+));
+
+$result = $response->json('data');
+```
+
+**Start a Redirect export job**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Redirects\CreateRedirectExportJobRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateRedirectExportJobRequest(
+    payload: ['site_id' => 1000, 'include_dynamic_target_urls' => true],
+));
+```
+
+**Stream the events of a Redirect export job**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Redirects\GetRedirectExportEventsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetRedirectExportEventsRequest(
+    uuid: '5f0e0b7a-6c1d-4e2f-8a9b-1c2d3e4f5a6b',
+));
+
+$result = $response->json('data');
+```
+
+**Stream the events of a Redirect import job**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Redirects\GetRedirectImportEventsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetRedirectImportEventsRequest(
+    uuid: '5f0e0b7a-6c1d-4e2f-8a9b-1c2d3e4f5a6b',
+));
+
+$result = $response->json('data');
+```
+
+**Download a Redirect export file**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Redirects\DownloadRedirectExportRequest;
+
+$response = BigcommerceHttp::management()->send(new DownloadRedirectExportRequest(
+    uuid: '5f0e0b7a-6c1d-4e2f-8a9b-1c2d3e4f5a6b',
+));
+
+$result = $response->json('data');
+```
+
+#### Pages
+
+**Get all Pages**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Pages\GetPagesRequest;
+
+$response = BigcommerceHttp::management()->send(new GetPagesRequest(
+    queryParams: ['channel_id' => 1, 'is_visible' => true],
+));
+
+$result = $response->json('data');
+```
+
+**Create Pages**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Pages\CreatePagesRequest;
+
+$response = BigcommerceHttp::management()->send(new CreatePagesRequest(
+    data: [['name' => 'About us', 'type' => 'page', 'body' => '<p>Hello</p>', 'is_visible' => true, 'channel_id' => 1]],
+));
+```
+
+**Update Pages**
+
+Each item must include its `id`.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Pages\UpdatePagesRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdatePagesRequest(
+    data: [['id' => 25, 'name' => 'About']],
+));
+```
+
+**Delete Pages**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Pages\DeletePagesRequest;
+
+$response = BigcommerceHttp::management()->send(new DeletePagesRequest(
+    queryParams: ['id:in' => '25,26'],
+));
+```
+
+**Get a single Page**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Pages\GetPageRequest;
+
+$response = BigcommerceHttp::management()->send(new GetPageRequest(
+    pageId: 25,
+));
+
+$result = $response->json('data');
+```
+
+**Update a Page**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Pages\UpdatePageRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdatePageRequest(
+    pageId: 25,
+    payload: ['body' => '<p>Updated</p>'],
+));
+```
+
+**Delete a Page**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Pages\DeletePageRequest;
+
+$response = BigcommerceHttp::management()->send(new DeletePageRequest(
+    pageId: 25,
+));
+```
+
+#### Scripts
+
+**Get all Scripts**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Scripts\GetScriptsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetScriptsRequest(
+    queryParams: ['channel_id:in' => '1'],
+));
+
+$result = $response->json('data');
+```
+
+**Create a Script**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Scripts\CreateScriptRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateScriptRequest(
+    payload: ['name' => 'Analytics', 'kind' => 'src', 'src' => 'https://example.com/analytics.js', 'load_method' => 'default', 'location' => 'footer', 'visibility' => 'all_pages', 'consent_category' => 'analytics'],
+));
+```
+
+**Get a single Script**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Scripts\GetScriptRequest;
+
+$response = BigcommerceHttp::management()->send(new GetScriptRequest(
+    uuid: '5f0e0b7a-6c1d-4e2f-8a9b-1c2d3e4f5a6b',
+));
+
+$result = $response->json('data');
+```
+
+**Update a Script**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Scripts\UpdateScriptRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateScriptRequest(
+    uuid: '5f0e0b7a-6c1d-4e2f-8a9b-1c2d3e4f5a6b',
+    payload: ['enabled' => false],
+));
+```
+
+**Delete a Script**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Scripts\DeleteScriptRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteScriptRequest(
+    uuid: '5f0e0b7a-6c1d-4e2f-8a9b-1c2d3e4f5a6b',
+));
+```
+
+#### Widgets
+
+**Get all Widget Templates**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Widgets\GetWidgetTemplatesRequest;
+
+$response = BigcommerceHttp::management()->send(new GetWidgetTemplatesRequest(
+    queryParams: ['limit' => 50],
+));
+
+$result = $response->json('data');
+```
+
+**Create a Widget Template**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Widgets\CreateWidgetTemplateRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateWidgetTemplateRequest(
+    payload: ['name' => 'Banner', 'template' => '<h1>{{title}}</h1>'],
+));
+```
+
+**Get a single Widget Template**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Widgets\GetWidgetTemplateRequest;
+
+$response = BigcommerceHttp::management()->send(new GetWidgetTemplateRequest(
+    uuid: '5f0e0b7a-6c1d-4e2f-8a9b-1c2d3e4f5a6b',
+));
+
+$result = $response->json('data');
+```
+
+**Update a Widget Template**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Widgets\UpdateWidgetTemplateRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateWidgetTemplateRequest(
+    uuid: '5f0e0b7a-6c1d-4e2f-8a9b-1c2d3e4f5a6b',
+    payload: ['template' => '<h2>{{title}}</h2>'],
+));
+```
+
+**Delete a Widget Template**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Widgets\DeleteWidgetTemplateRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteWidgetTemplateRequest(
+    uuid: '5f0e0b7a-6c1d-4e2f-8a9b-1c2d3e4f5a6b',
+));
+```
+
+**Render a preview of a Widget Template**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Widgets\PreviewWidgetTemplateRequest;
+
+$response = BigcommerceHttp::management()->send(new PreviewWidgetTemplateRequest(
+    uuid: '5f0e0b7a-6c1d-4e2f-8a9b-1c2d3e4f5a6b',
+    payload: ['widget_configuration' => ['title' => 'Summer sale']],
+));
+```
+
+**Get all Widgets**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Widgets\GetWidgetsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetWidgetsRequest(
+    queryParams: ['limit' => 50],
+));
+
+$result = $response->json('data');
+```
+
+**Create a Widget**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Widgets\CreateWidgetRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateWidgetRequest(
+    payload: ['name' => 'Summer banner', 'widget_template_uuid' => '5f0e0b7a-6c1d-4e2f-8a9b-1c2d3e4f5a6b', 'widget_configuration' => ['title' => 'Summer sale']],
+));
+```
+
+**Get a single Widget**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Widgets\GetWidgetRequest;
+
+$response = BigcommerceHttp::management()->send(new GetWidgetRequest(
+    uuid: '5f0e0b7a-6c1d-4e2f-8a9b-1c2d3e4f5a6b',
+));
+
+$result = $response->json('data');
+```
+
+**Update a Widget**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Widgets\UpdateWidgetRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateWidgetRequest(
+    uuid: '5f0e0b7a-6c1d-4e2f-8a9b-1c2d3e4f5a6b',
+    payload: ['widget_configuration' => ['title' => 'Winter sale']],
+));
+```
+
+**Delete a Widget**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Widgets\DeleteWidgetRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteWidgetRequest(
+    uuid: '5f0e0b7a-6c1d-4e2f-8a9b-1c2d3e4f5a6b',
+));
+```
+
+**Get all Placements**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Widgets\GetPlacementsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetPlacementsRequest(
+    queryParams: ['limit' => 50],
+));
+
+$result = $response->json('data');
+```
+
+**Create a Placement**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Widgets\CreatePlacementRequest;
+
+$response = BigcommerceHttp::management()->send(new CreatePlacementRequest(
+    payload: ['widget_uuid' => '5f0e0b7a-6c1d-4e2f-8a9b-1c2d3e4f5a6b', 'template_file' => 'pages/home', 'region' => 'home_below_menu', 'status' => 'active'],
+));
+```
+
+**Get a single Placement**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Widgets\GetPlacementRequest;
+
+$response = BigcommerceHttp::management()->send(new GetPlacementRequest(
+    uuid: '5f0e0b7a-6c1d-4e2f-8a9b-1c2d3e4f5a6b',
+));
+
+$result = $response->json('data');
+```
+
+**Update a Placement**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Widgets\UpdatePlacementRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdatePlacementRequest(
+    uuid: '5f0e0b7a-6c1d-4e2f-8a9b-1c2d3e4f5a6b',
+    payload: ['status' => 'inactive'],
+));
+```
+
+**Delete a Placement**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Widgets\DeletePlacementRequest;
+
+$response = BigcommerceHttp::management()->send(new DeletePlacementRequest(
+    uuid: '5f0e0b7a-6c1d-4e2f-8a9b-1c2d3e4f5a6b',
+));
+```
+
+**Get the content regions of a theme template file**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Widgets\GetContentRegionsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetContentRegionsRequest(
+    queryParams: ['templateFile' => 'pages/home'],
+));
+
+$result = $response->json('data');
+```
+
+#### Themes
+
+**Get all Themes**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Themes\GetThemesRequest;
+
+$response = BigcommerceHttp::management()->send(new GetThemesRequest(
+    queryParams: ['limit' => 50],
+));
+
+$result = $response->json('data');
+```
+
+**Get a single Theme**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Themes\GetThemeRequest;
+
+$response = BigcommerceHttp::management()->send(new GetThemeRequest(
+    uuid: '5f0e0b7a-6c1d-4e2f-8a9b-1c2d3e4f5a6b',
+));
+
+$result = $response->json('data');
+```
+
+**Delete a Theme**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Themes\DeleteThemeRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteThemeRequest(
+    uuid: '5f0e0b7a-6c1d-4e2f-8a9b-1c2d3e4f5a6b',
+));
+```
+
+**Start a Theme download job**
+
+Poll the returned job with GetThemeJobRequest for the download URL.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Themes\DownloadThemeRequest;
+
+$response = BigcommerceHttp::management()->send(new DownloadThemeRequest(
+    uuid: '5f0e0b7a-6c1d-4e2f-8a9b-1c2d3e4f5a6b',
+    payload: ['which' => 'last_activated'],
+));
+```
+
+**Activate a Theme variation**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Themes\ActivateThemeRequest;
+
+$response = BigcommerceHttp::management()->send(new ActivateThemeRequest(
+    payload: ['variation_id' => '5f0e0b7a-6c1d-4e2f-8a9b-1c2d3e4f5a6b', 'which' => 'original'],
+));
+```
+
+**Get a Theme job's status and result**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Themes\GetThemeJobRequest;
+
+$response = BigcommerceHttp::management()->send(new GetThemeJobRequest(
+    jobId: 'job-123',
+));
+
+$result = $response->json('data');
+```
+
+**Get a Theme's configurations**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Themes\GetThemeConfigurationsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetThemeConfigurationsRequest(
+    uuid: '5f0e0b7a-6c1d-4e2f-8a9b-1c2d3e4f5a6b',
+    queryParams: ['channel_id:in' => '1'],
+));
+
+$result = $response->json('data');
+```
+
+**Validate a Theme configuration**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Themes\ValidateThemeConfigurationRequest;
+
+$response = BigcommerceHttp::management()->send(new ValidateThemeConfigurationRequest(
+    uuid: '5f0e0b7a-6c1d-4e2f-8a9b-1c2d3e4f5a6b',
+    payload: ['variation_id' => '5f0e0b7a-6c1d-4e2f-8a9b-1c2d3e4f5a6b', 'settings' => ['color-primary' => '#000000']],
+));
+```
+
+**Get the custom templates of a Theme version**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Themes\GetThemeCustomTemplatesRequest;
+
+$response = BigcommerceHttp::management()->send(new GetThemeCustomTemplatesRequest(
+    versionUuid: '5f0e0b7a-6c1d-4e2f-8a9b-1c2d3e4f5a6b',
+));
+
+$result = $response->json('data');
+```
+
 ## Testing
 
 ```bash
