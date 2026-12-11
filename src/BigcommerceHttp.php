@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace RobMellett\BigcommerceHttp;
 
 use RobMellett\BigcommerceHttp\Connectors\ManagementApiConnector;
+use RobMellett\BigcommerceHttp\Connectors\PaymentsApiConnector;
 use RobMellett\BigcommerceHttp\Connectors\StorefrontApiConnector;
 
 class BigcommerceHttp
@@ -19,6 +20,19 @@ class BigcommerceHttp
             storeHash: (string) config('bigcommerce-http.store_hash'),
             accessToken: (string) config('bigcommerce-http.access_token'),
             clientId: config('bigcommerce-http.client_id'),
+        );
+    }
+
+    /**
+     * Build a connector for the BigCommerce Payments API, using the store hash
+     * from the package config and a payment access token created for the
+     * order with CreatePaymentAccessTokenRequest.
+     */
+    public function payments(string $paymentAccessToken): PaymentsApiConnector
+    {
+        return new PaymentsApiConnector(
+            storeHash: (string) config('bigcommerce-http.store_hash'),
+            paymentAccessToken: $paymentAccessToken,
         );
     }
 

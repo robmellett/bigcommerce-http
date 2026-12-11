@@ -60,6 +60,7 @@ This package exposes two Saloon connectors, matching BigCommerce's two REST APIs
 | Connector | Base URL | Auth | Used for |
 |---|---|---|---|
 | `RobMellett\BigcommerceHttp\Connectors\ManagementApiConnector` | `https://api.bigcommerce.com/stores/{store_hash}/v3` | `X-Auth-Token` header (API account access token) | Products, Customers, Orders, Channels, and most store admin data |
+| `RobMellett\BigcommerceHttp\Connectors\PaymentsApiConnector` | `https://payments.bigcommerce.com/stores/{store_hash}` | `Authorization: PAT {token}` (a per-order payment access token) | Processing payments |
 | `RobMellett\BigcommerceHttp\Connectors\StorefrontApiConnector` | `https://{store_domain}/api/storefront` | Same-origin CORS / the shopper's storefront session cookie — no BigCommerce token needed | Carts, Checkouts, storefront Customer creation |
 
 The `BigcommerceHttp` facade builds either connector from your config for you:
@@ -2357,6 +2358,240 @@ BigcommerceHttp::management()->send(new UpdateLocationsMetafieldsRequest(data: [
 ]));
 
 BigcommerceHttp::management()->send(new DeleteLocationsMetafieldsRequest(ids: [42, 43]));
+```
+
+### Payments and Abandoned Carts
+
+Processing a payment takes two steps. First, create a payment access token for an existing order through the Management API. Then process the payment with that token through `BigcommerceHttp::payments()`, which talks to `payments.bigcommerce.com`.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Payments\CreatePaymentAccessTokenRequest;
+use RobMellett\BigcommerceHttp\Requests\Payments\ProcessPaymentRequest;
+
+$token = BigcommerceHttp::management()
+    ->send(new CreatePaymentAccessTokenRequest(payload: ['order' => ['id' => 100]]))
+    ->json('data.id');
+
+$payment = BigcommerceHttp::payments(paymentAccessToken: $token)
+    ->send(new ProcessPaymentRequest(payload: [
+        'payment' => [
+            'instrument' => ['type' => 'stored_card', 'token' => '...'],
+            'payment_method_id' => 'stripe.card',
+        ],
+    ]))
+    ->json('data');
+```
+
+Abandoned cart endpoints read carts from abandoned cart recovery links, and manage recovery settings and email templates.
+
+#### Payments
+
+**Create a payment access token for an Order**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Payments\CreatePaymentAccessTokenRequest;
+
+$response = BigcommerceHttp::management()->send(new CreatePaymentAccessTokenRequest(
+    payload: ['order' => ['id' => 100, 'is_recurring' => false]],
+));
+```
+
+**Get the payment methods accepted for an Order or Checkout**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Payments\GetAcceptedPaymentMethodsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetAcceptedPaymentMethodsRequest(
+    queryParams: ['order_id' => 100],
+));
+
+$result = $response->json('data');
+```
+
+**Process a payment for an Order**
+
+Requires a payment access token from CreatePaymentAccessTokenRequest.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Payments\ProcessPaymentRequest;
+
+$paymentAccessToken = '...'; // from CreatePaymentAccessTokenRequest
+
+$response = BigcommerceHttp::payments(paymentAccessToken: $paymentAccessToken)->send(new ProcessPaymentRequest(
+    payload: ['payment' => ['instrument' => ['type' => 'stored_card', 'token' => 'abc'], 'payment_method_id' => 'stripe.card']],
+));
+```
+
+#### Abandoned Carts
+
+**Get an abandoned cart by its recovery token**
+
+The token comes from the abandoned cart recovery link (`t` parameter).
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\AbandonedCarts\GetAbandonedCartRequest;
+
+$response = BigcommerceHttp::management()->send(new GetAbandonedCartRequest(
+    token: 'abc123',
+));
+
+$result = $response->json('data');
+```
+
+**Get global abandoned cart settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\AbandonedCarts\GetAbandonedCartSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetAbandonedCartSettingsRequest());
+
+$result = $response->json('data');
+```
+
+**Update global abandoned cart settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\AbandonedCarts\UpdateAbandonedCartSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateAbandonedCartSettingsRequest(
+    payload: ['enable_notification' => true, 'notify_at_minutes' => 60],
+));
+```
+
+**Get a channel's abandoned cart settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\AbandonedCarts\GetChannelAbandonedCartSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetChannelAbandonedCartSettingsRequest(
+    channelId: 1,
+));
+
+$result = $response->json('data');
+```
+
+**Update a channel's abandoned cart settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\AbandonedCarts\UpdateChannelAbandonedCartSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateChannelAbandonedCartSettingsRequest(
+    channelId: 1,
+    payload: ['enable_notification' => false],
+));
+```
+
+#### Abandoned Cart Emails
+
+**Get all abandoned cart email templates**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\AbandonedCarts\GetAbandonedCartEmailTemplatesRequest;
+
+$response = BigcommerceHttp::management()->send(new GetAbandonedCartEmailTemplatesRequest(
+    queryParams: ['channel_id' => 1],
+));
+
+$result = $response->json('data');
+```
+
+**Create an abandoned cart email template**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\AbandonedCarts\CreateAbandonedCartEmailTemplateRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateAbandonedCartEmailTemplateRequest(
+    payload: ['notify_at_minutes' => 60, 'email_subject' => 'You left something behind', 'is_active' => true],
+    queryParams: ['channel_id' => 1],
+));
+```
+
+**Get an abandoned cart email template**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\AbandonedCarts\GetAbandonedCartEmailTemplateRequest;
+
+$response = BigcommerceHttp::management()->send(new GetAbandonedCartEmailTemplateRequest(
+    emailTemplateId: 5,
+    queryParams: ['channel_id' => 1],
+));
+
+$result = $response->json('data');
+```
+
+**Update an abandoned cart email template**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\AbandonedCarts\UpdateAbandonedCartEmailTemplateRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateAbandonedCartEmailTemplateRequest(
+    emailTemplateId: 5,
+    payload: ['email_subject' => 'Still thinking it over?'],
+    queryParams: ['channel_id' => 1],
+));
+```
+
+**Delete an abandoned cart email template**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\AbandonedCarts\DeleteAbandonedCartEmailTemplateRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteAbandonedCartEmailTemplateRequest(
+    emailTemplateId: 5,
+    queryParams: ['channel_id' => 1],
+));
+```
+
+**Get the default abandoned cart email template**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\AbandonedCarts\GetDefaultAbandonedCartEmailTemplateRequest;
+
+$response = BigcommerceHttp::management()->send(new GetDefaultAbandonedCartEmailTemplateRequest(
+    queryParams: ['channel_id' => 1],
+));
+
+$result = $response->json('data');
+```
+
+**Get abandoned cart email settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\AbandonedCarts\GetAbandonedCartEmailSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetAbandonedCartEmailSettingsRequest(
+    queryParams: ['channel_id' => 1],
+));
+
+$result = $response->json('data');
+```
+
+**Update abandoned cart email settings**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\AbandonedCarts\UpdateAbandonedCartEmailSettingsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateAbandonedCartEmailSettingsRequest(
+    payload: ['use_global' => false],
+    queryParams: ['channel_id' => 1],
+));
 ```
 
 ## Testing
