@@ -2359,6 +2359,217 @@ BigcommerceHttp::management()->send(new UpdateLocationsMetafieldsRequest(data: [
 BigcommerceHttp::management()->send(new DeleteLocationsMetafieldsRequest(ids: [42, 43]));
 ```
 
+### Brands
+
+Brands group products by manufacturer and can be used for storefront navigation and filtering.
+
+#### Brands
+
+**Get all Brands**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Brands\GetBrandsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetBrandsRequest(
+    queryParams: ['name:like' => 'Sm', 'limit' => 250],
+));
+
+$result = $response->json('data');
+```
+
+**Create a Brand**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Brands\CreateBrandRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateBrandRequest(
+    payload: ['name' => 'Smith Journal', 'page_title' => 'Smith Journal'],
+));
+```
+
+**Delete Brands matching the given filters**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Brands\DeleteBrandsRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteBrandsRequest(
+    queryParams: ['id:in' => '35,36'],
+));
+```
+
+**Get a single Brand**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Brands\GetBrandRequest;
+
+$response = BigcommerceHttp::management()->send(new GetBrandRequest(
+    brandId: 35,
+    queryParams: ['include_fields' => 'name,image_url'],
+));
+
+$result = $response->json('data');
+```
+
+**Update a Brand**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Brands\UpdateBrandRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateBrandRequest(
+    brandId: 35,
+    payload: ['name' => 'Smith Journal Co.'],
+));
+```
+
+**Delete a Brand**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Brands\DeleteBrandRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteBrandRequest(
+    brandId: 35,
+));
+```
+
+**Delete a Brand's image**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Brands\DeleteBrandImageRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteBrandImageRequest(
+    brandId: 35,
+));
+```
+
+#### Brand Metafields
+
+**Get Brand Metafields**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Brands\GetBrandMetafieldsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetBrandMetafieldsRequest(
+    brandId: 35,
+    queryParams: ['namespace' => 'Warehouse'],
+));
+
+$result = $response->json('data');
+```
+
+**Create a Brand Metafield**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Brands\CreateBrandMetafieldRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateBrandMetafieldRequest(
+    brandId: 35,
+    namespace: 'Warehouse',
+    key: 'Location',
+    value: 'A1',
+    permissionSet: 'write',
+));
+```
+
+**Get a Brand Metafield**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Brands\GetBrandMetafieldRequest;
+
+$response = BigcommerceHttp::management()->send(new GetBrandMetafieldRequest(
+    brandId: 35,
+    metafieldId: 42,
+));
+
+$result = $response->json('data');
+```
+
+**Update a Brand Metafield**
+
+Only the fields you pass are sent.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Brands\UpdateBrandMetafieldRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateBrandMetafieldRequest(
+    brandId: 35,
+    metafieldId: 42,
+    value: 'B2',
+));
+```
+
+**Delete a Brand Metafield**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Brands\DeleteBrandMetafieldRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteBrandMetafieldRequest(
+    brandId: 35,
+    metafieldId: 42,
+));
+```
+
+#### Batch Brand Metafields
+
+**Get metafields across all Brands**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Brands\GetBrandsMetafieldsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetBrandsMetafieldsRequest(
+    queryParams: ['namespace' => 'Warehouse'],
+));
+
+$result = $response->json('data');
+```
+
+**Create multiple Brand Metafields**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Brands\CreateBrandsMetafieldsRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateBrandsMetafieldsRequest(
+    data: [['resource_id' => 35, 'namespace' => 'Warehouse', 'key' => 'Location', 'value' => 'A1', 'permission_set' => 'write']],
+));
+```
+
+**Update multiple Brand Metafields**
+
+Each item must include its `id`.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Brands\UpdateBrandsMetafieldsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateBrandsMetafieldsRequest(
+    data: [['id' => 42, 'value' => 'B2']],
+));
+```
+
+**Delete multiple Brand Metafields**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Brands\DeleteBrandsMetafieldsRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteBrandsMetafieldsRequest(
+    ids: [42, 43],
+));
+```
+
 ## Testing
 
 ```bash
