@@ -2741,6 +2741,121 @@ $response = BigcommerceHttp::managementV2()->send(new GetOrderStatusRequest(
 $result = $response->json();
 ```
 
+### Product Variants
+
+Variants are the purchasable combinations of a product's options (for example size and colour). Each variant has its own SKU, price, weight and `inventory_level`.
+
+#### Variants
+
+**Get all Variants for a Product**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductVariantsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetProductVariantsRequest(
+    productId: 123,
+    queryParams: ['include_fields' => 'sku,price,inventory_level', 'limit' => 250],
+));
+
+$result = $response->json('data');
+```
+
+**Create a Variant for a Product**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\CreateProductVariantRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateProductVariantRequest(
+    productId: 123,
+    payload: ['sku' => 'SM-13-RED', 'price' => 19.95, 'option_values' => [['option_id' => 151, 'id' => 190]]],
+));
+```
+
+**Get a single Variant**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetProductVariantRequest;
+
+$response = BigcommerceHttp::management()->send(new GetProductVariantRequest(
+    productId: 123,
+    variantId: 456,
+    queryParams: ['include_fields' => 'sku,inventory_level'],
+));
+
+$result = $response->json('data');
+```
+
+**Update a Variant**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\UpdateProductVariantRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateProductVariantRequest(
+    productId: 123,
+    variantId: 456,
+    payload: ['price' => 24.95, 'inventory_level' => 10],
+));
+```
+
+**Delete a Variant**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\DeleteProductVariantRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteProductVariantRequest(
+    productId: 123,
+    variantId: 456,
+));
+```
+
+**Create a Variant image from a URL**
+
+The image is fetched from the given `image_url`.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\CreateProductVariantImageRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateProductVariantImageRequest(
+    productId: 123,
+    variantId: 456,
+    payload: ['image_url' => 'https://example.com/images/sm-13-red.jpg'],
+));
+```
+
+#### Batch Variants
+
+**Get all Variants across the catalog**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\GetVariantsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetVariantsRequest(
+    queryParams: ['sku:in' => 'SM-13-RED,SM-13-BLUE', 'limit' => 250],
+));
+
+$result = $response->json('data');
+```
+
+**Update Variants in batch**
+
+Each item must include its `id`.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Products\UpdateVariantsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateVariantsRequest(
+    data: [['id' => 456, 'price' => 24.95], ['id' => 457, 'inventory_level' => 0]],
+));
+```
+
 ## Testing
 
 ```bash
