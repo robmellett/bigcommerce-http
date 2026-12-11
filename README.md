@@ -10,7 +10,7 @@ A [Saloon](https://docs.saloon.dev)-based HTTP client for the BigCommerce API, p
 **Current coverage** is the core resources most storefronts and admin integrations need:
 
 - **Storefront REST API** (`api/storefront`, same-origin/cookie authenticated): Carts, Checkouts, Customers
-- **Management API v3** (`api.bigcommerce.com`, token authenticated): Products (Catalog), Customers, Orders (payments/refunds/metafields/settings), Channels
+- **Management API v3** (`api.bigcommerce.com`, token authenticated): Products (Catalog), Customers, Orders (payments/refunds/metafields/settings), Channels, Inventory (items, adjustments, locations)
 
 The long tail of BigCommerce's API surface (v2 legacy endpoints, Payments API, the rest of the Catalog like categories/brands/variants, Webhooks, Themes, Tax, etc.) isn't covered yet — contributions welcome.
 
@@ -2115,6 +2115,248 @@ use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
 use RobMellett\BigcommerceHttp\Requests\Management\Channels\DeleteChannelsMetafieldsRequest;
 
 $response = BigcommerceHttp::management()->send(new DeleteChannelsMetafieldsRequest(ids: [42, 43, 44]));
+```
+
+### Inventory
+
+The Inventory API reports and changes stock **per location**. Product and variant `inventory_level` fields in the Catalog are totals across all locations; use these requests when you need the breakdown, or to change stock levels.
+
+Inventory endpoints need the `store_inventory` (or `store_inventory_read_only`) scope; location endpoints need `store_locations` (or `store_locations_read_only`).
+
+#### Inventory Items
+
+**List Inventory at Locations**
+
+Each item comes back with its `identity` (SKU, product, variant) and a `locations` array holding `available_to_sell`, `total_inventory_onhand` and settings for each location.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Inventory\GetInventoryItemsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetInventoryItemsRequest(
+    queryParams: ['sku' => 'RE-130,RE-131', 'limit' => 250],
+));
+
+$items = $response->json('data');
+$availableAtFirstLocation = $response->json('data.0.locations.0.available_to_sell');
+```
+
+**List Inventory at a Location**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Inventory\GetLocationInventoryItemsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetLocationInventoryItemsRequest(
+    locationId: 1,
+    queryParams: ['sku:in' => 'RE-130,RE-131'],
+));
+
+$items = $response->json('data');
+```
+
+**Update Inventory Settings at a Location**
+
+Changes settings such as safety stock, warning level and bin picking number. It does not change stock levels: use an adjustment for that.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Inventory\UpdateLocationInventoryItemsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateLocationInventoryItemsRequest(
+    locationId: 1,
+    settings: [
+        ['identity' => ['sku' => 'RE-130'], 'safety_stock' => 1, 'warning_level' => 5, 'bin_picking_number' => 'A1'],
+    ],
+));
+
+$transactionId = $response->json('transaction_id');
+```
+
+#### Inventory Adjustments
+
+Identify each item by one of `sku`, `product_id` or `variant_id`, plus the `location_id` to adjust.
+
+**Absolute Adjustment**
+
+Sets stock to an exact quantity, overriding the current count. Use this for stocktakes and syncs from an external system.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Inventory\CreateAbsoluteInventoryAdjustmentRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateAbsoluteInventoryAdjustmentRequest(
+    items: [
+        ['location_id' => 1, 'sku' => 'RE-130', 'quantity' => 10],
+        ['location_id' => 2, 'variant_id' => 79, 'quantity' => 4],
+    ],
+    reason: 'Stocktake',
+));
+
+$transactionId = $response->json('transaction_id');
+```
+
+**Relative Adjustment**
+
+Changes stock by an amount: a positive `quantity` adds stock and a negative one removes it.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Inventory\CreateRelativeInventoryAdjustmentRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateRelativeInventoryAdjustmentRequest(
+    items: [
+        ['location_id' => 1, 'sku' => 'RE-130', 'quantity' => -2],
+    ],
+    reason: 'Damaged in warehouse',
+));
+```
+
+#### Locations
+
+**List Locations**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Inventory\GetLocationsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetLocationsRequest(
+    queryParams: ['is_active' => true],
+));
+
+$locations = $response->json('data');
+```
+
+**Create Locations**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Inventory\CreateLocationsRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateLocationsRequest(data: [
+    [
+        'code' => 'BIGC-2',
+        'label' => 'Central store',
+        'type_id' => 'PHYSICAL',
+        'enabled' => true,
+        'address' => [
+            'address1' => '5th Ave',
+            'city' => 'New York City',
+            'state' => 'NY',
+            'zip' => '12345',
+            'email' => 'store@example.com',
+            'country_code' => 'US',
+            'geo_coordinates' => ['latitude' => 40.7, 'longitude' => -73.9],
+        ],
+    ],
+]));
+```
+
+**Update Locations**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Inventory\UpdateLocationsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateLocationsRequest(data: [
+    ['id' => 2, 'label' => 'Central store', 'enabled' => false],
+]));
+```
+
+**Delete Locations**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Inventory\DeleteLocationsRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteLocationsRequest(locationIds: [2, 3]));
+```
+
+#### Location Metafields
+
+**Get Location Metafields**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Inventory\GetLocationMetafieldsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetLocationMetafieldsRequest(locationId: 2));
+
+$metafields = $response->json('data');
+```
+
+**Create a Location Metafield**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Inventory\CreateLocationMetafieldRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateLocationMetafieldRequest(
+    locationId: 2,
+    namespace: 'Warehouse',
+    key: 'Dock',
+    value: 'B2',
+    permissionSet: 'write',
+));
+```
+
+**Get a Location Metafield**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Inventory\GetLocationMetafieldRequest;
+
+$response = BigcommerceHttp::management()->send(new GetLocationMetafieldRequest(locationId: 2, metafieldId: 42));
+```
+
+**Update a Location Metafield**
+
+Only the fields you pass are sent.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Inventory\UpdateLocationMetafieldRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateLocationMetafieldRequest(
+    locationId: 2,
+    metafieldId: 42,
+    value: 'B3',
+));
+```
+
+**Delete a Location Metafield**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Inventory\DeleteLocationMetafieldRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteLocationMetafieldRequest(locationId: 2, metafieldId: 42));
+```
+
+#### Batch Location Metafields
+
+Read, create, update and delete metafields across all locations in one call.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Inventory\CreateLocationsMetafieldsRequest;
+use RobMellett\BigcommerceHttp\Requests\Management\Inventory\DeleteLocationsMetafieldsRequest;
+use RobMellett\BigcommerceHttp\Requests\Management\Inventory\GetLocationsMetafieldsRequest;
+use RobMellett\BigcommerceHttp\Requests\Management\Inventory\UpdateLocationsMetafieldsRequest;
+
+$all = BigcommerceHttp::management()->send(new GetLocationsMetafieldsRequest(
+    queryParams: ['namespace' => 'Warehouse'],
+))->json('data');
+
+BigcommerceHttp::management()->send(new CreateLocationsMetafieldsRequest(data: [
+    ['namespace' => 'Warehouse', 'key' => 'Dock', 'value' => 'B2', 'permission_set' => 'write', 'resource_id' => 1],
+]));
+
+BigcommerceHttp::management()->send(new UpdateLocationsMetafieldsRequest(data: [
+    ['id' => 42, 'value' => 'B3'],
+]));
+
+BigcommerceHttp::management()->send(new DeleteLocationsMetafieldsRequest(ids: [42, 43]));
 ```
 
 ## Testing
