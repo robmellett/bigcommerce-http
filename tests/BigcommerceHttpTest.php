@@ -38,6 +38,8 @@ class BigcommerceHttpTest extends TestCase
         $this->assertInstanceOf(PaymentsApiConnector::class, $connector);
         $this->assertSame('https://payments.bigcommerce.com/stores/abc123', $connector->resolveBaseUrl());
         $this->assertSame('PAT pat', $connector->headers()->all()['Authorization']);
+    }
+
     public function test_it_builds_a_management_v2_connector_from_config(): void
     {
         config()->set('bigcommerce-http.store_hash', 'abc123');

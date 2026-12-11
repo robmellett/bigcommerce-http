@@ -34,6 +34,10 @@ class BigcommerceHttp
         return new PaymentsApiConnector(
             storeHash: (string) config('bigcommerce-http.store_hash'),
             paymentAccessToken: $paymentAccessToken,
+        );
+    }
+
+    /**
      * Build a connector for the legacy BigCommerce Management API (v2), for
      * resources that are only available on v2 (orders, coupons, customer
      * groups, store information, currencies, shipping zones). Uses the same
