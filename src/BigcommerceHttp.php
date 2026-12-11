@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace RobMellett\BigcommerceHttp;
 
 use RobMellett\BigcommerceHttp\Connectors\ManagementApiConnector;
+use RobMellett\BigcommerceHttp\Connectors\ManagementApiV2Connector;
 use RobMellett\BigcommerceHttp\Connectors\StorefrontApiConnector;
 
 class BigcommerceHttp
@@ -16,6 +17,21 @@ class BigcommerceHttp
     public function management(): ManagementApiConnector
     {
         return new ManagementApiConnector(
+            storeHash: (string) config('bigcommerce-http.store_hash'),
+            accessToken: (string) config('bigcommerce-http.access_token'),
+            clientId: config('bigcommerce-http.client_id'),
+        );
+    }
+
+    /**
+     * Build a connector for the legacy BigCommerce Management API (v2), for
+     * resources that are only available on v2 (orders, coupons, customer
+     * groups, store information, currencies, shipping zones). Uses the same
+     * credentials as management().
+     */
+    public function managementV2(): ManagementApiV2Connector
+    {
+        return new ManagementApiV2Connector(
             storeHash: (string) config('bigcommerce-http.store_hash'),
             accessToken: (string) config('bigcommerce-http.access_token'),
             clientId: config('bigcommerce-http.client_id'),
