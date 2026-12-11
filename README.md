@@ -2359,6 +2359,265 @@ BigcommerceHttp::management()->send(new UpdateLocationsMetafieldsRequest(data: [
 BigcommerceHttp::management()->send(new DeleteLocationsMetafieldsRequest(ids: [42, 43]));
 ```
 
+### Price Lists
+
+Price lists override variant prices per currency, and are assigned to customer groups and/or channels (for example wholesale pricing).
+
+#### Price Lists
+
+**Get all Price Lists**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\GetPriceListsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetPriceListsRequest(
+    queryParams: ['name:like' => 'Wholesale'],
+));
+
+$result = $response->json('data');
+```
+
+**Create a Price List**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\CreatePriceListRequest;
+
+$response = BigcommerceHttp::management()->send(new CreatePriceListRequest(
+    payload: ['name' => 'Wholesale', 'active' => true],
+));
+```
+
+**Delete Price Lists matching the given filters**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\DeletePriceListsRequest;
+
+$response = BigcommerceHttp::management()->send(new DeletePriceListsRequest(
+    queryParams: ['id:in' => '3,4'],
+));
+```
+
+**Get a single Price List**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\GetPriceListRequest;
+
+$response = BigcommerceHttp::management()->send(new GetPriceListRequest(
+    priceListId: 3,
+));
+
+$result = $response->json('data');
+```
+
+**Update a Price List**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\UpdatePriceListRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdatePriceListRequest(
+    priceListId: 3,
+    payload: ['name' => 'Wholesale (AU)', 'active' => false],
+));
+```
+
+**Delete a Price List**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\DeletePriceListRequest;
+
+$response = BigcommerceHttp::management()->send(new DeletePriceListRequest(
+    priceListId: 3,
+));
+```
+
+#### Price List Records
+
+**Get all records in a Price List**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\GetPriceListRecordsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetPriceListRecordsRequest(
+    priceListId: 3,
+    queryParams: ['currency' => 'aud', 'sku:in' => 'SM-13-RED'],
+));
+
+$result = $response->json('data');
+```
+
+**Create records in a Price List**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\CreatePriceListRecordsRequest;
+
+$response = BigcommerceHttp::management()->send(new CreatePriceListRecordsRequest(
+    priceListId: 3,
+    data: [['variant_id' => 456, 'currency' => 'aud', 'price' => 18.5]],
+));
+```
+
+**Create or update records in a Price List**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\UpsertPriceListRecordsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpsertPriceListRecordsRequest(
+    priceListId: 3,
+    data: [['variant_id' => 456, 'currency' => 'aud', 'price' => 17.5, 'sale_price' => 15]],
+));
+```
+
+**Delete records from a Price List matching the given filters**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\DeletePriceListRecordsRequest;
+
+$response = BigcommerceHttp::management()->send(new DeletePriceListRecordsRequest(
+    priceListId: 3,
+    queryParams: ['variant_id:in' => '456,457'],
+));
+```
+
+**Get a Variant's records in a Price List, across currencies**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\GetPriceListRecordsByVariantRequest;
+
+$response = BigcommerceHttp::management()->send(new GetPriceListRecordsByVariantRequest(
+    priceListId: 3,
+    variantId: 456,
+    queryParams: ['limit' => 50],
+));
+
+$result = $response->json('data');
+```
+
+**Get a Variant's record in a Price List for one currency**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\GetPriceListRecordRequest;
+
+$response = BigcommerceHttp::management()->send(new GetPriceListRecordRequest(
+    priceListId: 3,
+    variantId: 456,
+    currencyCode: 'USD',
+));
+
+$result = $response->json('data');
+```
+
+**Set a Variant's price in a Price List for one currency**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\SetPriceListRecordRequest;
+
+$response = BigcommerceHttp::management()->send(new SetPriceListRecordRequest(
+    priceListId: 3,
+    variantId: 456,
+    currencyCode: 'USD',
+    payload: ['price' => 17.5, 'sale_price' => 15],
+));
+```
+
+**Delete a Variant's record in a Price List for one currency**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\DeletePriceListRecordRequest;
+
+$response = BigcommerceHttp::management()->send(new DeletePriceListRecordRequest(
+    priceListId: 3,
+    variantId: 456,
+    currencyCode: 'USD',
+));
+```
+
+#### Batch Price List Records
+
+**Create records across multiple Price Lists**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\CreatePriceListsRecordsRequest;
+
+$response = BigcommerceHttp::management()->send(new CreatePriceListsRecordsRequest(
+    data: [['price_list_id' => 3, 'variant_id' => 456, 'currency' => 'aud', 'price' => 18.5]],
+));
+```
+
+**Create or update records across multiple Price Lists**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\UpsertPriceListsRecordsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpsertPriceListsRecordsRequest(
+    data: [['price_list_id' => 3, 'variant_id' => 456, 'currency' => 'aud', 'price' => 17.5]],
+));
+```
+
+#### Price List Assignments
+
+**Get Price List assignments**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\GetPriceListAssignmentsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetPriceListAssignmentsRequest(
+    queryParams: ['price_list_id' => 3],
+));
+
+$result = $response->json('data');
+```
+
+**Create Price List assignments**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\CreatePriceListAssignmentsRequest;
+
+$response = BigcommerceHttp::management()->send(new CreatePriceListAssignmentsRequest(
+    data: [['price_list_id' => 3, 'customer_group_id' => 2, 'channel_id' => 1]],
+));
+```
+
+**Delete Price List assignments matching the given filters**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\DeletePriceListAssignmentsRequest;
+
+$response = BigcommerceHttp::management()->send(new DeletePriceListAssignmentsRequest(
+    queryParams: ['price_list_id' => 3, 'customer_group_id' => 2],
+));
+```
+
+**Create or replace a Price List assignment**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\PriceLists\UpsertPriceListAssignmentRequest;
+
+$response = BigcommerceHttp::management()->send(new UpsertPriceListAssignmentRequest(
+    priceListId: 3,
+    payload: ['customer_group_id' => 2, 'channel_id' => 1],
+));
+```
+
 ## Testing
 
 ```bash
