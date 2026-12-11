@@ -2386,6 +2386,20 @@ use RobMellett\BigcommerceHttp\Requests\Management\Sites\GetSitesRequest;
 
 $response = BigcommerceHttp::management()->send(new GetSitesRequest(
     queryParams: ['channel_id:in' => '1'],
+### Categories
+
+Categories organise products for navigation. On multi-storefront stores, each channel has a category tree; the `/catalog/trees` endpoints manage categories per tree, while the older `/catalog/categories` endpoints operate on the default tree.
+
+#### Category Trees
+
+**Get all Category Trees**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Categories\GetCategoryTreesRequest;
+
+$response = BigcommerceHttp::management()->send(new GetCategoryTreesRequest(
+    queryParams: ['channel_id:in' => '1,2'],
 ### Product Variants
 
 Variants are the purchasable combinations of a product's options (for example size and colour). Each variant has its own SKU, price, weight and `inventory_level`.
@@ -2426,6 +2440,39 @@ use RobMellett\BigcommerceHttp\Requests\Management\Sites\GetSiteRequest;
 $response = BigcommerceHttp::management()->send(new GetSiteRequest(
     siteId: 1000,
     queryParams: ['include' => 'urls'],
+**Create or update Category Trees**
+
+Items with an `id` are updated; items without one are created.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Categories\UpsertCategoryTreesRequest;
+
+$response = BigcommerceHttp::management()->send(new UpsertCategoryTreesRequest(
+    data: [['name' => 'Main tree', 'channels' => [1]]],
+));
+```
+
+**Delete Category Trees**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Categories\DeleteCategoryTreesRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteCategoryTreesRequest(
+    queryParams: ['id:in' => '2,3'],
+));
+```
+
+**Get the categories of a Category Tree, as a nested tree**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Categories\GetCategoryTreeCategoriesRequest;
+
+$response = BigcommerceHttp::management()->send(new GetCategoryTreeCategoriesRequest(
+    treeId: 1,
+    queryParams: ['depth' => 2],
 **Create a Variant for a Product**
 
 ```php
@@ -2485,6 +2532,14 @@ use RobMellett\BigcommerceHttp\Requests\Management\Sites\GetSiteRoutesRequest;
 $response = BigcommerceHttp::management()->send(new GetSiteRoutesRequest(
     siteId: 1000,
     queryParams: ['type' => 'product'],
+**Get all categories across Category Trees**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Categories\GetTreeCategoriesRequest;
+
+$response = BigcommerceHttp::management()->send(new GetTreeCategoriesRequest(
+    queryParams: ['tree_id:in' => '1', 'limit' => 250],
 **Update a Variant**
 
 ```php
@@ -2573,6 +2628,51 @@ use RobMellett\BigcommerceHttp\Requests\Management\Sites\GetSiteRouteRequest;
 $response = BigcommerceHttp::management()->send(new GetSiteRouteRequest(
     siteId: 1000,
     routeId: 14,
+**Create categories in Category Trees**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Categories\CreateTreeCategoriesRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateTreeCategoriesRequest(
+    data: [['name' => 'Bath', 'tree_id' => 1, 'parent_id' => 0]],
+));
+```
+
+**Update categories in Category Trees**
+
+Each item must include its `category_id`.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Categories\UpdateTreeCategoriesRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateTreeCategoriesRequest(
+    data: [['category_id' => 18, 'name' => 'Bath & Body']],
+));
+```
+
+**Delete categories in Category Trees**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Categories\DeleteTreeCategoriesRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteTreeCategoriesRequest(
+    queryParams: ['category_id:in' => '18,19'],
+));
+```
+
+#### Categories
+
+**Get all Categories**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Categories\GetCategoriesRequest;
+
+$response = BigcommerceHttp::management()->send(new GetCategoriesRequest(
+    queryParams: ['parent_id' => 0, 'is_visible' => true, 'limit' => 250],
 ));
 
 $result = $response->json('data');
@@ -2611,6 +2711,37 @@ use RobMellett\BigcommerceHttp\Requests\Management\Sites\GetSiteCertificateReque
 
 $response = BigcommerceHttp::management()->send(new GetSiteCertificateRequest(
     siteId: 1000,
+**Create a Category**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Categories\CreateCategoryRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateCategoryRequest(
+    payload: ['name' => 'Bath', 'parent_id' => 0, 'is_visible' => true],
+));
+```
+
+**Delete Categories matching the given filters**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Categories\DeleteCategoriesRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteCategoriesRequest(
+    queryParams: ['id:in' => '18,19'],
+));
+```
+
+**Get a single Category**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Categories\GetCategoryRequest;
+
+$response = BigcommerceHttp::management()->send(new GetCategoryRequest(
+    categoryId: 18,
+    queryParams: ['include_fields' => 'name,parent_id'],
 ));
 
 $result = $response->json('data');
@@ -2636,6 +2767,48 @@ use RobMellett\BigcommerceHttp\Requests\Management\Sites\GetSiteCertificatesRequ
 
 $response = BigcommerceHttp::management()->send(new GetSiteCertificatesRequest(
     queryParams: ['limit' => 50],
+**Update a Category**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Categories\UpdateCategoryRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateCategoryRequest(
+    categoryId: 18,
+    payload: ['name' => 'Bath & Body', 'sort_order' => 2],
+));
+```
+
+**Delete a Category**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Categories\DeleteCategoryRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteCategoryRequest(
+    categoryId: 18,
+));
+```
+
+**Delete a Category's image**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Categories\DeleteCategoryImageRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteCategoryImageRequest(
+    categoryId: 18,
+));
+```
+
+**Get the product sort order for a Category**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Categories\GetCategoryProductSortOrderRequest;
+
+$response = BigcommerceHttp::management()->send(new GetCategoryProductSortOrderRequest(
+    categoryId: 18,
 ));
 
 $result = $response->json('data');
@@ -2651,6 +2824,29 @@ use RobMellett\BigcommerceHttp\Requests\Management\Redirects\GetRedirectsRequest
 
 $response = BigcommerceHttp::management()->send(new GetRedirectsRequest(
     queryParams: ['site_id' => 1000, 'keyword' => 'old'],
+**Update the product sort order for a Category**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Categories\UpdateCategoryProductSortOrderRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateCategoryProductSortOrderRequest(
+    categoryId: 18,
+    data: [['product_id' => 123, 'sort_order' => 1], ['product_id' => 124, 'sort_order' => 2]],
+));
+```
+
+#### Category Metafields
+
+**Get Category Metafields**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Categories\GetCategoryMetafieldsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetCategoryMetafieldsRequest(
+    categoryId: 18,
+    queryParams: ['namespace' => 'Warehouse'],
 ));
 
 $result = $response->json('data');
@@ -2688,6 +2884,30 @@ use RobMellett\BigcommerceHttp\Requests\Management\Redirects\GetRedirectImportEx
 
 $response = BigcommerceHttp::management()->send(new GetRedirectImportExportJobsRequest(
     queryParams: ['limit' => 50],
+**Create a Category Metafield**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Categories\CreateCategoryMetafieldRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateCategoryMetafieldRequest(
+    categoryId: 18,
+    namespace: 'Warehouse',
+    key: 'Location',
+    value: 'A1',
+    permissionSet: 'write',
+));
+```
+
+**Get a Category Metafield**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Categories\GetCategoryMetafieldRequest;
+
+$response = BigcommerceHttp::management()->send(new GetCategoryMetafieldRequest(
+    categoryId: 18,
+    metafieldId: 42,
 ));
 
 $result = $response->json('data');
@@ -2712,6 +2932,43 @@ use RobMellett\BigcommerceHttp\Requests\Management\Redirects\GetRedirectExportEv
 
 $response = BigcommerceHttp::management()->send(new GetRedirectExportEventsRequest(
     uuid: '5f0e0b7a-6c1d-4e2f-8a9b-1c2d3e4f5a6b',
+**Update a Category Metafield**
+
+Only the fields you pass are sent.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Categories\UpdateCategoryMetafieldRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateCategoryMetafieldRequest(
+    categoryId: 18,
+    metafieldId: 42,
+    value: 'B2',
+));
+```
+
+**Delete a Category Metafield**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Categories\DeleteCategoryMetafieldRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteCategoryMetafieldRequest(
+    categoryId: 18,
+    metafieldId: 42,
+));
+```
+
+#### Batch Category Metafields
+
+**Get metafields across all Categories**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Categories\GetCategoriesMetafieldsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetCategoriesMetafieldsRequest(
+    queryParams: ['namespace' => 'Warehouse'],
 ));
 
 $result = $response->json('data');
@@ -2770,6 +3027,18 @@ $response = BigcommerceHttp::management()->send(new CreatePagesRequest(
 ```
 
 **Update Pages**
+**Create multiple Category Metafields**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Categories\CreateCategoriesMetafieldsRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateCategoriesMetafieldsRequest(
+    data: [['resource_id' => 18, 'namespace' => 'Warehouse', 'key' => 'Location', 'value' => 'A1', 'permission_set' => 'write']],
+));
+```
+
+**Update multiple Category Metafields**
 **Update Variants in batch**
 
 Each item must include its `id`.
@@ -3215,6 +3484,21 @@ $response = BigcommerceHttp::management()->send(new GetThemeCustomTemplatesReque
 $result = $response->json('data');
 ```
 
+use RobMellett\BigcommerceHttp\Requests\Management\Categories\UpdateCategoriesMetafieldsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateCategoriesMetafieldsRequest(
+    data: [['id' => 42, 'value' => 'B2']],
+));
+```
+
+**Delete multiple Category Metafields**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Categories\DeleteCategoriesMetafieldsRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteCategoriesMetafieldsRequest(
+    ids: [42, 43],
 use RobMellett\BigcommerceHttp\Requests\Management\Products\UpdateVariantsRequest;
 
 $response = BigcommerceHttp::management()->send(new UpdateVariantsRequest(
