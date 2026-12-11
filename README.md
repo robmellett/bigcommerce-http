@@ -2372,6 +2372,383 @@ BigcommerceHttp::management()->send(new UpdateLocationsMetafieldsRequest(data: [
 BigcommerceHttp::management()->send(new DeleteLocationsMetafieldsRequest(ids: [42, 43]));
 ```
 
+### Customer Groups, Segments, Subscribers and Wishlists
+
+Customer groups (v2, sent through `BigcommerceHttp::managementV2()`) drive group pricing and category access. Segments and shopper profiles (v3) group shoppers for targeting promotions. Subscribers are newsletter sign-ups, and wishlists are customers' saved product lists.
+
+#### Customer Groups (v2)
+
+**Get all Customer Groups**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Customers\GetCustomerGroupsRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetCustomerGroupsRequest(
+    queryParams: ['is_default' => false],
+));
+
+$result = $response->json();
+```
+
+**Create a Customer Group**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Customers\CreateCustomerGroupRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new CreateCustomerGroupRequest(
+    payload: ['name' => 'Wholesale', 'discount_rules' => [['type' => 'all', 'method' => 'percent', 'amount' => '10.0000']]],
+));
+```
+
+**Get a count of Customer Groups**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Customers\GetCustomerGroupsCountRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetCustomerGroupsCountRequest());
+
+$result = $response->json();
+```
+
+**Get a single Customer Group**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Customers\GetCustomerGroupRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new GetCustomerGroupRequest(
+    groupId: 2,
+));
+
+$result = $response->json();
+```
+
+**Update a Customer Group**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Customers\UpdateCustomerGroupRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new UpdateCustomerGroupRequest(
+    groupId: 2,
+    payload: ['name' => 'Wholesale (AU)'],
+));
+```
+
+**Delete a Customer Group**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\ManagementV2\Customers\DeleteCustomerGroupRequest;
+
+$response = BigcommerceHttp::managementV2()->send(new DeleteCustomerGroupRequest(
+    groupId: 2,
+));
+```
+
+#### Segments
+
+**Get all Segments**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\GetSegmentsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetSegmentsRequest(
+    queryParams: ['id:in' => '1f4a2b7c-5d6e-4f80-9a1b-2c3d4e5f6a7b'],
+));
+
+$result = $response->json('data');
+```
+
+**Create Segments**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\CreateSegmentsRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateSegmentsRequest(
+    data: [['name' => 'VIP', 'description' => 'Top spenders']],
+));
+```
+
+**Update Segments**
+
+Each item must include its `id`.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\UpdateSegmentsRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateSegmentsRequest(
+    data: [['id' => '1f4a2b7c-5d6e-4f80-9a1b-2c3d4e5f6a7b', 'name' => 'VIP (AU)']],
+));
+```
+
+**Delete Segments**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\DeleteSegmentsRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteSegmentsRequest(
+    queryParams: ['id:in' => '1f4a2b7c-5d6e-4f80-9a1b-2c3d4e5f6a7b'],
+));
+```
+
+**Get the Shopper Profiles in a Segment**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\GetSegmentShopperProfilesRequest;
+
+$response = BigcommerceHttp::management()->send(new GetSegmentShopperProfilesRequest(
+    segmentId: '1f4a2b7c-5d6e-4f80-9a1b-2c3d4e5f6a7b',
+    queryParams: ['limit' => 50],
+));
+
+$result = $response->json('data');
+```
+
+**Add Shopper Profiles to a Segment**
+
+Up to 50 shopper profile IDs per request.
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\AddShopperProfilesToSegmentRequest;
+
+$response = BigcommerceHttp::management()->send(new AddShopperProfilesToSegmentRequest(
+    segmentId: '1f4a2b7c-5d6e-4f80-9a1b-2c3d4e5f6a7b',
+    ids: ['7a6b5c4d-3e2f-4a1b-8c9d-0e1f2a3b4c5d'],
+));
+```
+
+**Remove Shopper Profiles from a Segment**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\RemoveShopperProfilesFromSegmentRequest;
+
+$response = BigcommerceHttp::management()->send(new RemoveShopperProfilesFromSegmentRequest(
+    segmentId: '1f4a2b7c-5d6e-4f80-9a1b-2c3d4e5f6a7b',
+    queryParams: ['id:in' => '7a6b5c4d-3e2f-4a1b-8c9d-0e1f2a3b4c5d'],
+));
+```
+
+#### Shopper Profiles
+
+**Get all Shopper Profiles**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\GetShopperProfilesRequest;
+
+$response = BigcommerceHttp::management()->send(new GetShopperProfilesRequest(
+    queryParams: ['limit' => 50],
+));
+
+$result = $response->json('data');
+```
+
+**Create Shopper Profiles**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\CreateShopperProfilesRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateShopperProfilesRequest(
+    data: [['customer_id' => 11]],
+));
+```
+
+**Delete Shopper Profiles**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\DeleteShopperProfilesRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteShopperProfilesRequest(
+    queryParams: ['id:in' => '7a6b5c4d-3e2f-4a1b-8c9d-0e1f2a3b4c5d'],
+));
+```
+
+**Get the Segments a Shopper Profile belongs to**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\GetShopperProfileSegmentsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetShopperProfileSegmentsRequest(
+    shopperProfileId: '7a6b5c4d-3e2f-4a1b-8c9d-0e1f2a3b4c5d',
+    queryParams: ['limit' => 50],
+));
+
+$result = $response->json('data');
+```
+
+#### Subscribers
+
+**Get all Subscribers**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\GetSubscribersRequest;
+
+$response = BigcommerceHttp::management()->send(new GetSubscribersRequest(
+    queryParams: ['email' => 'jane@example.com'],
+));
+
+$result = $response->json('data');
+```
+
+**Create a Subscriber**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\CreateSubscriberRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateSubscriberRequest(
+    payload: ['email' => 'jane@example.com', 'first_name' => 'Jane', 'source' => 'storefront', 'channel_id' => 1],
+));
+```
+
+**Delete Subscribers matching the given filters**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\DeleteSubscribersRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteSubscribersRequest(
+    queryParams: ['email' => 'jane@example.com'],
+));
+```
+
+**Get a single Subscriber**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\GetSubscriberRequest;
+
+$response = BigcommerceHttp::management()->send(new GetSubscriberRequest(
+    subscriberId: 61,
+));
+
+$result = $response->json('data');
+```
+
+**Update a Subscriber**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\UpdateSubscriberRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateSubscriberRequest(
+    subscriberId: 61,
+    payload: ['first_name' => 'Janet'],
+));
+```
+
+**Delete a Subscriber**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\DeleteSubscriberRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteSubscriberRequest(
+    subscriberId: 61,
+));
+```
+
+#### Wishlists
+
+**Get all Wishlists**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\GetWishlistsRequest;
+
+$response = BigcommerceHttp::management()->send(new GetWishlistsRequest(
+    queryParams: ['customer_id' => 11],
+));
+
+$result = $response->json('data');
+```
+
+**Create a Wishlist**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\CreateWishlistRequest;
+
+$response = BigcommerceHttp::management()->send(new CreateWishlistRequest(
+    payload: ['customer_id' => 11, 'name' => 'Birthday', 'is_public' => false, 'items' => [['product_id' => 123, 'variant_id' => 456]]],
+));
+```
+
+**Get a single Wishlist**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\GetWishlistRequest;
+
+$response = BigcommerceHttp::management()->send(new GetWishlistRequest(
+    wishlistId: 30,
+));
+
+$result = $response->json('data');
+```
+
+**Update a Wishlist**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\UpdateWishlistRequest;
+
+$response = BigcommerceHttp::management()->send(new UpdateWishlistRequest(
+    wishlistId: 30,
+    payload: ['name' => 'Christmas', 'is_public' => true],
+));
+```
+
+**Delete a Wishlist**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\DeleteWishlistRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteWishlistRequest(
+    wishlistId: 30,
+));
+```
+
+**Add items to a Wishlist**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\AddWishlistItemsRequest;
+
+$response = BigcommerceHttp::management()->send(new AddWishlistItemsRequest(
+    wishlistId: 30,
+    payload: ['items' => [['product_id' => 124]]],
+));
+```
+
+**Delete an item from a Wishlist**
+
+```php
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Customers\DeleteWishlistItemRequest;
+
+$response = BigcommerceHttp::management()->send(new DeleteWishlistItemRequest(
+    wishlistId: 30,
+    itemId: 7,
+));
+```
+
 ## Testing
 
 ```bash
