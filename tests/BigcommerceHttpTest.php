@@ -7,6 +7,7 @@ namespace RobMellett\BigcommerceHttp\Tests;
 use RobMellett\BigcommerceHttp\BigcommerceHttp;
 use RobMellett\BigcommerceHttp\Connectors\ManagementApiConnector;
 use RobMellett\BigcommerceHttp\Connectors\ManagementApiV2Connector;
+use RobMellett\BigcommerceHttp\Connectors\PaymentsApiConnector;
 use RobMellett\BigcommerceHttp\Connectors\StorefrontApiConnector;
 
 class BigcommerceHttpTest extends TestCase
@@ -26,6 +27,17 @@ class BigcommerceHttpTest extends TestCase
 
         $this->assertSame('token', $headers['X-Auth-Token']);
         $this->assertSame('client-id', $headers['X-Auth-Client']);
+    }
+
+    public function test_it_builds_a_payments_connector_from_config_and_a_payment_access_token(): void
+    {
+        config()->set('bigcommerce-http.store_hash', 'abc123');
+
+        $connector = (new BigcommerceHttp)->payments('pat');
+
+        $this->assertInstanceOf(PaymentsApiConnector::class, $connector);
+        $this->assertSame('https://payments.bigcommerce.com/stores/abc123', $connector->resolveBaseUrl());
+        $this->assertSame('PAT pat', $connector->headers()->all()['Authorization']);
     }
 
     public function test_it_builds_a_management_v2_connector_from_config(): void
