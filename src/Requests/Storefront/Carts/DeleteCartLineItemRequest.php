@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace RobMellett\BigcommerceHttp\Requests\Storefront\Carts;
 
+use RobMellett\BigcommerceHttp\Data\Storefront\Carts\Cart;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
+use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
 /**
@@ -41,5 +43,12 @@ class DeleteCartLineItemRequest extends Request implements HasBody
     protected function defaultBody(): array
     {
         return $this->payload;
+    }
+
+    public function createDtoFromResponse(Response $response): ?Cart
+    {
+        $data = $response->json();
+
+        return $data !== [] ? Cart::fromArray($data) : null;
     }
 }

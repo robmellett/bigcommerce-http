@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace RobMellett\BigcommerceHttp\Requests\Storefront\Checkouts;
 
+use RobMellett\BigcommerceHttp\Data\Storefront\Checkouts\Checkout;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
+use Saloon\Http\Response;
 
 /**
  * Delete a Gift Certificate payment method from a Checkout.
@@ -25,5 +27,10 @@ class DeleteCheckoutGiftCertificateRequest extends Request
     public function resolveEndpoint(): string
     {
         return "/checkouts/{$this->checkoutId}/gift-certificates/{$this->giftCertificateCode}";
+    }
+
+    public function createDtoFromResponse(Response $response): Checkout
+    {
+        return Checkout::fromResponseBody($response->json());
     }
 }

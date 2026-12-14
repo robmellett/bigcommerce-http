@@ -1,0 +1,115 @@
+{
+  "id": "bb1b6bdb-0e46-4fbf-9b48-1c3b4bfdc89b",
+  "customerId": 0,
+  "email": "",
+  "currency": {
+    "code": "AUD"
+  },
+  "isTaxIncluded": true,
+  "baseAmount": 120,
+  "discountAmount": 0,
+  "cartAmount": 110,
+  "coupons": [
+    {
+      "code": "SAVE10",
+      "id": "3",
+      "couponType": 2,
+      "discountedAmount": 10
+    }
+  ],
+  "discounts": [
+    {
+      "id": "6e193ce6-f327-4dcc-b75e-72cf6738525e",
+      "discountedAmount": 10
+    }
+  ],
+  "lineItems": {
+    "physicalItems": [
+      {
+        "id": "6e193ce6-f327-4dcc-b75e-72cf6738525e",
+        "parentId": null,
+        "variantId": 456,
+        "productId": 123,
+        "sku": "SHIRT-BLU-M",
+        "name": "Shirt",
+        "url": "https://store.example.com/shirt/",
+        "quantity": 2,
+        "brand": "Acme",
+        "isTaxable": true,
+        "imageUrl": "https://cdn11.bigcommerce.com/s-abc123/images/shirt.jpg",
+        "discounts": [],
+        "coupons": [],
+        "discountAmount": 10,
+        "couponAmount": 10,
+        "originalPrice": 60,
+        "listPrice": 60,
+        "salePrice": 55,
+        "extendedListPrice": 120,
+        "extendedSalePrice": 110,
+        "isShippingRequired": true,
+        "isMutable": true,
+        "giftWrapping": null,
+        "options": [
+          {
+            "name": "Size",
+            "nameId": 125,
+            "value": "M",
+            "valueId": 127
+          }
+        ]
+      }
+    ],
+    "digitalItems": [
+      {
+        "id": "8d1a3b2c-1111-4c3d-9e8f-0a1b2c3d4e5f",
+        "variantId": 789,
+        "productId": 124,
+        "sku": "EBOOK",
+        "name": "Ebook",
+        "url": "https://store.example.com/ebook/",
+        "quantity": 1,
+        "isTaxable": false,
+        "imageUrl": null,
+        "discountAmount": 0,
+        "couponAmount": 0,
+        "originalPrice": 0,
+        "listPrice": 0,
+        "salePrice": 0,
+        "extendedListPrice": 0,
+        "extendedSalePrice": 0,
+        "options": []
+      }
+    ],
+    "giftCertificates": [
+      {
+        "id": "c7b8e5a2-2222-4a1b-8c9d-0e1f2a3b4c5d",
+        "name": "Birthday Gift",
+        "theme": "birthday.html",
+        "amount": 50,
+        "isTaxable": false,
+        "sender": {
+          "name": "Jane Doe",
+          "email": "jane@example.com"
+        },
+        "recipient": {
+          "name": "John Doe",
+          "email": "john@example.com"
+        },
+        "message": "Happy birthday!"
+      }
+    ],
+    "customItems": [
+      {
+        "id": "f1e2d3c4-3333-4b5a-9c8d-7e6f5a4b3c2d",
+        "sku": "ENGRAVING",
+        "name": "Engraving",
+        "quantity": 1,
+        "listPrice": 15,
+        "extendedListPrice": 15
+      }
+    ]
+  },
+  "createdTime": "2026-12-01T03:15:42+00:00",
+  "updatedTime": "2026-12-01T03:20:11+00:00",
+  "locale": "en"
+}

@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace RobMellett\BigcommerceHttp\Requests\Storefront\Checkouts;
 
+use RobMellett\BigcommerceHttp\Data\Storefront\Checkouts\Checkout;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
+use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
 /**
@@ -41,5 +43,10 @@ class DeleteCheckoutConsignmentRequest extends Request implements HasBody
             ['version' => $this->version],
             static fn (mixed $value): bool => $value !== null,
         );
+    }
+
+    public function createDtoFromResponse(Response $response): Checkout
+    {
+        return Checkout::fromResponseBody($response->json());
     }
 }

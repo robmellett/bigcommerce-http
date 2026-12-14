@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace RobMellett\BigcommerceHttp\Requests\Storefront\Checkouts;
 
+use RobMellett\BigcommerceHttp\Data\Payload;
+use RobMellett\BigcommerceHttp\Data\Storefront\Checkouts\Checkout;
+use RobMellett\BigcommerceHttp\Data\Storefront\Checkouts\CreateConsignmentPayload;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
+use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
 /**
@@ -24,7 +28,7 @@ class CreateCheckoutConsignmentRequest extends Request implements HasBody
     protected Method $method = Method::POST;
 
     /**
-     * @param  array<int, array<string, mixed>>  $consignments  e.g. [['address' => [...], 'lineItems' => [...]]]
+     * @param  array<int, array<string, mixed>|CreateConsignmentPayload>  $consignments  e.g. [['address' => [...], 'lineItems' => [...]]]
      * @param  array<int, string>|null  $include
      */
     public function __construct(
@@ -44,7 +48,10 @@ class CreateCheckoutConsignmentRequest extends Request implements HasBody
      */
     protected function defaultBody(): array
     {
-        return $this->consignments;
+        return array_map(
+            fn (array|CreateConsignmentPayload $consignment): array => $consignment instanceof Payload ? $consignment->toArray() : $consignment,
+            $this->consignments,
+        );
     }
 
     protected function defaultQuery(): array
@@ -52,5 +59,10 @@ class CreateCheckoutConsignmentRequest extends Request implements HasBody
         return array_filter([
             'include' => $this->include !== null ? implode(',', $this->include) : null,
         ]);
+    }
+
+    public function createDtoFromResponse(Response $response): Checkout
+    {
+        return Checkout::fromResponseBody($response->json());
     }
 }
