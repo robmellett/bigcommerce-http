@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace RobMellett\BigcommerceHttp\Requests\Management\Payments;
 
+use RobMellett\BigcommerceHttp\Data\Management\Payments\CreatePaymentAccessTokenPayload;
+use RobMellett\BigcommerceHttp\Data\Management\Payments\PaymentAccessToken;
+use RobMellett\BigcommerceHttp\Data\Payload;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
+use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
 /**
@@ -21,10 +25,10 @@ class CreatePaymentAccessTokenRequest extends Request implements HasBody
     protected Method $method = Method::POST;
 
     /**
-     * @param  array<string, mixed>  $payload  e.g. ['order' => ['id' => 100, 'is_recurring' => false]]
+     * @param  array<string, mixed>|CreatePaymentAccessTokenPayload  $payload  e.g. ['order' => ['id' => 100, 'is_recurring' => false]]
      */
     public function __construct(
-        protected readonly array $payload,
+        protected readonly array|CreatePaymentAccessTokenPayload $payload,
     ) {
     }
 
@@ -38,6 +42,11 @@ class CreatePaymentAccessTokenRequest extends Request implements HasBody
      */
     protected function defaultBody(): array
     {
-        return $this->payload;
+        return $this->payload instanceof Payload ? $this->payload->toArray() : $this->payload;
+    }
+
+    public function createDtoFromResponse(Response $response): PaymentAccessToken
+    {
+        return PaymentAccessToken::fromArray($response->json('data'));
     }
 }

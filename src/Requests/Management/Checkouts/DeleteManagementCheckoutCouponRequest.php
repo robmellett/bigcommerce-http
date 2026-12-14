@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace RobMellett\BigcommerceHttp\Requests\Management\Checkouts;
 
+use RobMellett\BigcommerceHttp\Data\Management\Checkouts\Checkout;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
+use Saloon\Http\Response;
 
 /**
  * Remove a coupon code from a Checkout.
@@ -25,5 +27,10 @@ class DeleteManagementCheckoutCouponRequest extends Request
     public function resolveEndpoint(): string
     {
         return "/checkouts/{$this->checkoutId}/coupons/{$this->couponCode}";
+    }
+
+    public function createDtoFromResponse(Response $response): Checkout
+    {
+        return Checkout::fromArray($response->json('data'));
     }
 }

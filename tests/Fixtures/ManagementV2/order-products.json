@@ -1,0 +1,61 @@
+[
+  {
+    "id": 201,
+    "order_id": 100,
+    "product_id": 123,
+    "variant_id": 456,
+    "order_address_id": 301,
+    "name": "Shirt",
+    "sku": "SHIRT-BLU-M",
+    "type": "physical",
+    "base_price": "50.0000",
+    "price_ex_tax": "50.0000",
+    "price_inc_tax": "55.0000",
+    "price_tax": "5.0000",
+    "base_total": "100.0000",
+    "total_ex_tax": "100.0000",
+    "total_inc_tax": "110.0000",
+    "total_tax": "10.0000",
+    "quantity": 2,
+    "is_refunded": false,
+    "quantity_refunded": 0,
+    "refunded_amount": "0.0000",
+    "quantity_shipped": 0,
+    "product_options": [
+      {
+        "id": 401,
+        "option_id": 10,
+        "order_product_id": 201,
+        "product_option_id": 125,
+        "display_name": "Size",
+        "display_value": "M",
+        "value": "127",
+        "type": "Multiple choice",
+        "name": "Size"
+      }
+    ]
+  },
+  {
+    "id": 202,
+    "order_id": 100,
+    "product_id": 0,
+    "order_address_id": 301,
+    "name": "Engraving",
+    "sku": "ENGRAVING",
+    "type": "physical",
+    "base_price": "10.0000",
+    "price_ex_tax": "10.0000",
+    "price_inc_tax": "11.0000",
+    "price_tax": "1.0000",
+    "base_total": "10.0000",
+    "total_ex_tax": "10.0000",
+    "total_inc_tax": "11.0000",
+    "total_tax": "1.0000",
+    "quantity": 1,
+    "is_refunded": false,
+    "quantity_refunded": 0,
+    "refunded_amount": "0.0000",
+    "quantity_shipped": 0,
+    "product_options": []
+  }
+]

@@ -1,0 +1,123 @@
+{
+  "data": {
+    "id": "bb1b6bdb-0e46-4fbf-9b48-1c3b4bfdc89b",
+    "customer_id": 11,
+    "channel_id": 1,
+    "email": "jane@example.com",
+    "currency": {
+      "code": "AUD"
+    },
+    "tax_included": true,
+    "base_amount": 120,
+    "discount_amount": 0,
+    "manual_discount_amount": 0,
+    "cart_amount": 110,
+    "coupons": [
+      {
+        "code": "SAVE10",
+        "id": "3",
+        "coupon_type": "2",
+        "discounted_amount": 10
+      }
+    ],
+    "discounts": [
+      {
+        "id": "a1c6e4a1-5a2f-4d29-9c8f-5f57bfb3cd77",
+        "discounted_amount": 10
+      }
+    ],
+    "line_items": {
+      "physical_items": [
+        {
+          "id": "6e193ce6-f327-4dcc-b75e-72cf6738525e",
+          "parent_id": null,
+          "variant_id": 456,
+          "product_id": 123,
+          "sku": "SHIRT-BLU-M",
+          "name": "Shirt",
+          "url": "https://store.example.com/shirt/",
+          "quantity": 2,
+          "is_taxable": true,
+          "image_url": "https://cdn11.bigcommerce.com/s-abc123/images/shirt.jpg",
+          "discounts": [],
+          "coupons": [],
+          "discount_amount": 10,
+          "coupon_amount": 10,
+          "original_price": 60,
+          "list_price": 60,
+          "sale_price": 55,
+          "extended_list_price": 120,
+          "extended_sale_price": 110,
+          "is_require_shipping": true,
+          "is_mutable": true,
+          "options": [
+            {
+              "name": "Size",
+              "nameId": 125,
+              "value": "M",
+              "valueId": 127
+            }
+          ]
+        }
+      ],
+      "digital_items": [
+        {
+          "id": "8d1a3b2c-1111-4c3d-9e8f-0a1b2c3d4e5f",
+          "variant_id": 789,
+          "product_id": 124,
+          "sku": "EBOOK",
+          "name": "Ebook",
+          "url": "https://store.example.com/ebook/",
+          "quantity": 1,
+          "is_taxable": false,
+          "image_url": null,
+          "discount_amount": 0,
+          "coupon_amount": 0,
+          "original_price": 0,
+          "list_price": 0,
+          "sale_price": 0,
+          "extended_list_price": 0,
+          "extended_sale_price": 0,
+          "options": []
+        }
+      ],
+      "gift_certificates": [
+        {
+          "id": "c7b8e5a2-2222-4a1b-8c9d-0e1f2a3b4c5d",
+          "name": "Birthday Gift",
+          "theme": "birthday.html",
+          "amount": 50,
+          "is_taxable": false,
+          "sender": {
+            "name": "Jane Doe",
+            "email": "jane@example.com"
+          },
+          "recipient": {
+            "name": "John Doe",
+            "email": "john@example.com"
+          },
+          "message": "Happy birthday!"
+        }
+      ],
+      "custom_items": [
+        {
+          "id": "f1e2d3c4-3333-4b5a-9c8d-7e6f5a4b3c2d",
+          "sku": "ENGRAVING",
+          "name": "Engraving",
+          "quantity": 1,
+          "list_price": 15,
+          "extended_list_price": 15
+        }
+      ]
+    },
+    "created_time": "2026-12-01T03:15:42+00:00",
+    "updated_time": "2026-12-01T03:20:11+00:00",
+    "locale": "en",
+    "redirect_urls": {
+      "cart_url": "https://store.example.com/cart.php?action=load&id=bb1b6bdb",
+      "checkout_url": "https://store.example.com/cart.php?action=loadInCheckout&id=bb1b6bdb",
+      "embedded_checkout_url": "https://store.example.com/cart.php?embedded=1&action=loadInCheckout&id=bb1b6bdb"
+    }
+  },
+  "meta": {}
+}

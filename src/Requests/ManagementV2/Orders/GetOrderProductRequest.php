@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders;
 
+use RobMellett\BigcommerceHttp\Data\ManagementV2\Orders\OrderProduct;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
+use Saloon\Http\Response;
 
 /**
  * Get a single product on an Order. `productId` is the order product ID, not
@@ -29,5 +31,10 @@ class GetOrderProductRequest extends Request
     public function resolveEndpoint(): string
     {
         return "/orders/{$this->orderId}/products/{$this->productId}";
+    }
+
+    public function createDtoFromResponse(Response $response): OrderProduct
+    {
+        return OrderProduct::fromArray($response->json());
     }
 }

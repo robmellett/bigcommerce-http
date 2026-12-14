@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders;
 
+use RobMellett\BigcommerceHttp\Data\ManagementV2\Orders\OrderShippingAddress;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
+use Saloon\Http\Response;
 
 /**
  * Get a single shipping address on an Order.
@@ -28,5 +30,10 @@ class GetOrderShippingAddressRequest extends Request
     public function resolveEndpoint(): string
     {
         return "/orders/{$this->orderId}/shipping_addresses/{$this->shippingAddressId}";
+    }
+
+    public function createDtoFromResponse(Response $response): OrderShippingAddress
+    {
+        return OrderShippingAddress::fromArray($response->json());
     }
 }

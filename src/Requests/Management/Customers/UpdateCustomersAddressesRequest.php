@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace RobMellett\BigcommerceHttp\Requests\Management\Customers;
 
+use RobMellett\BigcommerceHttp\Data\Management\Customers\CustomerAddress;
+use RobMellett\BigcommerceHttp\Data\Management\Customers\UpdateCustomerAddressPayload;
+use RobMellett\BigcommerceHttp\Data\Payload;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
+use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
 /**
@@ -21,7 +25,7 @@ class UpdateCustomersAddressesRequest extends Request implements HasBody
     protected Method $method = Method::PUT;
 
     /**
-     * @param  array<int, array<string, mixed>>  $data  e.g. [['id' => 5, 'city' => 'Round Rock']]
+     * @param  list<array<string, mixed>|UpdateCustomerAddressPayload>  $data  e.g. [['id' => 5, 'city' => 'Round Rock']]
      */
     public function __construct(
         protected readonly array $data,
@@ -38,6 +42,17 @@ class UpdateCustomersAddressesRequest extends Request implements HasBody
      */
     protected function defaultBody(): array
     {
-        return $this->data;
+        return array_map(
+            fn (array|Payload $item): array => $item instanceof Payload ? $item->toArray() : $item,
+            $this->data,
+        );
+    }
+
+    /**
+     * @return list<CustomerAddress>
+     */
+    public function createDtoFromResponse(Response $response): array
+    {
+        return array_values(array_map(CustomerAddress::fromArray(...), $response->json('data') ?? []));
     }
 }

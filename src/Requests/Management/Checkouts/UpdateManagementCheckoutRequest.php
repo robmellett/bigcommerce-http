@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace RobMellett\BigcommerceHttp\Requests\Management\Checkouts;
 
+use RobMellett\BigcommerceHttp\Data\Management\Checkouts\Checkout;
+use RobMellett\BigcommerceHttp\Data\Management\Checkouts\UpdateCheckoutPayload;
+use RobMellett\BigcommerceHttp\Data\Payload;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
+use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
 /**
@@ -21,11 +25,11 @@ class UpdateManagementCheckoutRequest extends Request implements HasBody
     protected Method $method = Method::PUT;
 
     /**
-     * @param  array<string, mixed>  $payload  e.g. ['customer_message' => 'Please leave at the door']
+     * @param  array<string, mixed>|UpdateCheckoutPayload  $payload  e.g. ['customer_message' => 'Please leave at the door']
      */
     public function __construct(
         protected readonly string $checkoutId,
-        protected readonly array $payload,
+        protected readonly array|UpdateCheckoutPayload $payload,
     ) {
     }
 
@@ -39,6 +43,11 @@ class UpdateManagementCheckoutRequest extends Request implements HasBody
      */
     protected function defaultBody(): array
     {
-        return $this->payload;
+        return $this->payload instanceof Payload ? $this->payload->toArray() : $this->payload;
+    }
+
+    public function createDtoFromResponse(Response $response): Checkout
+    {
+        return Checkout::fromArray($response->json('data'));
     }
 }

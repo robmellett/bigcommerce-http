@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders;
 
+use RobMellett\BigcommerceHttp\Data\ManagementV2\Orders\Order;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
+use Saloon\Http\Response;
 
 /**
  * Get a single Order.
@@ -36,5 +38,10 @@ class GetOrderRequest extends Request
     protected function defaultQuery(): array
     {
         return $this->queryParams ?? [];
+    }
+
+    public function createDtoFromResponse(Response $response): Order
+    {
+        return Order::fromArray($response->json());
     }
 }

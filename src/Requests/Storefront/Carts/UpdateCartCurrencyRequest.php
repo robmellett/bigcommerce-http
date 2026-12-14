@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace RobMellett\BigcommerceHttp\Requests\Storefront\Carts;
 
+use RobMellett\BigcommerceHttp\Data\Storefront\Carts\Cart;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
+use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
 /**
@@ -51,5 +53,10 @@ class UpdateCartCurrencyRequest extends Request implements HasBody
         return array_filter([
             'include' => $this->include !== null ? implode(',', $this->include) : null,
         ]);
+    }
+
+    public function createDtoFromResponse(Response $response): Cart
+    {
+        return Cart::fromArray($response->json());
     }
 }

@@ -11,6 +11,7 @@ A [Saloon](https://docs.saloon.dev)-based HTTP client for the BigCommerce API, p
 
 - **Storefront REST API** (`api/storefront`, same-origin/cookie authenticated): Carts, Checkouts, Customers
 - **Management API v3** (`api.bigcommerce.com`, token authenticated): Products (Catalog), Customers, Orders (payments/refunds/metafields/settings), Channels, Inventory (items, adjustments, locations)
+- **Typed data objects** for carts, checkouts, customers, payments and orders: payload classes for request bodies and readonly response objects via `->dto()` (see [Data objects](#data-objects))
 
 The long tail of BigCommerce's API surface (v2 legacy endpoints, Payments API, the rest of the Catalog like categories/brands/variants, Webhooks, Themes, Tax, etc.) isn't covered yet — contributions welcome.
 
@@ -142,6 +143,104 @@ $response = BigcommerceHttp::managementV2()->send($request);
 
 $resource = $response->json(); // the resource or list itself, not ['data' => ...]
 ```
+
+### Data objects
+
+The requests on the path to an order (carts, checkouts, customers, payments and v2 orders) also work with typed data objects under `RobMellett\BigcommerceHttp\Data`. The namespaces match the request namespaces (`Data\Storefront\...`, `Data\Management\...`, `Data\ManagementV2\...`), because each API has its own field names and casing.
+
+- **Payloads** (`...Payload`) are request bodies. Any request that takes `$payload` also accepts its payload class in place of the array. Optional fields left `null` are not sent.
+- **Response objects** are readonly classes built from the response body. Call `->dto()` on the response to get one, or a `list` of them for list endpoints.
+
+Passing an array and calling `->json()` still work. The data objects cover the main fields; for anything else, use `->json()`.
+
+```php
+use RobMellett\BigcommerceHttp\Data\Management\Carts\Cart;
+use RobMellett\BigcommerceHttp\Data\Management\Carts\CartLineItemPayload;
+use RobMellett\BigcommerceHttp\Data\Management\Carts\CreateCartPayload;
+use RobMellett\BigcommerceHttp\Facades\BigcommerceHttp;
+use RobMellett\BigcommerceHttp\Requests\Management\Carts\CreateManagementCartRequest;
+
+/** @var Cart $cart */
+$cart = BigcommerceHttp::management()->send(new CreateManagementCartRequest(new CreateCartPayload(
+    lineItems: [new CartLineItemPayload(quantity: 2, productId: 123, variantId: 456)],
+    customerId: 11,
+    channelId: 1,
+)))->dto();
+
+$cart->id;                                   // 'bb1b6bdb-0e46-4fbf-9b48-1c3b4bfdc89b'
+$cart->cartAmount;                           // 110.0
+$cart->lineItems->physicalItems[0]->sku;     // 'SHIRT-BLU-M'
+```
+
+#### Creating and paying for an order
+
+From a cart to a paid order through the Management API (the checkout id is the cart id):
+
+```php
+use RobMellett\BigcommerceHttp\Data\Management\Checkouts\CheckoutAddressPayload;
+use RobMellett\BigcommerceHttp\Data\Management\Checkouts\ConsignmentLineItemPayload;
+use RobMellett\BigcommerceHttp\Data\Management\Checkouts\CreateConsignmentPayload;
+use RobMellett\BigcommerceHttp\Data\Management\Checkouts\UpdateConsignmentPayload;
+use RobMellett\BigcommerceHttp\Data\Management\Payments\CreatePaymentAccessTokenPayload;
+use RobMellett\BigcommerceHttp\Data\Management\Payments\Instruments\StoredCardInstrument;
+use RobMellett\BigcommerceHttp\Data\Management\Payments\ProcessPaymentPayload;
+use RobMellett\BigcommerceHttp\Requests\Management\Checkouts\AddManagementCheckoutBillingAddressRequest;
+use RobMellett\BigcommerceHttp\Requests\Management\Checkouts\CreateManagementCheckoutConsignmentsRequest;
+use RobMellett\BigcommerceHttp\Requests\Management\Checkouts\CreateOrderFromCheckoutRequest;
+use RobMellett\BigcommerceHttp\Requests\Management\Checkouts\UpdateManagementCheckoutConsignmentRequest;
+use RobMellett\BigcommerceHttp\Requests\Management\Payments\CreatePaymentAccessTokenRequest;
+use RobMellett\BigcommerceHttp\Requests\Payments\ProcessPaymentRequest;
+
+$management = BigcommerceHttp::management();
+
+$address = new CheckoutAddressPayload(
+    email: 'jane@example.com',
+    countryCode: 'AU',
+    firstName: 'Jane',
+    lastName: 'Doe',
+    address1: '1 George St',
+    city: 'Sydney',
+    stateOrProvince: 'New South Wales',
+    postalCode: '2000',
+);
+
+$management->send(new AddManagementCheckoutBillingAddressRequest($cart->id, $address));
+
+$checkout = $management->send(new CreateManagementCheckoutConsignmentsRequest(
+    checkoutId: $cart->id,
+    data: [new CreateConsignmentPayload(
+        address: $address,
+        lineItems: array_map(
+            fn ($item) => new ConsignmentLineItemPayload(itemId: $item->id, quantity: $item->quantity),
+            $cart->lineItems->physicalItems,
+        ),
+    )],
+    queryParams: ['include' => 'consignments.available_shipping_options'],
+))->dto();
+
+$consignment = $checkout->consignments[0];
+
+$management->send(new UpdateManagementCheckoutConsignmentRequest(
+    checkoutId: $cart->id,
+    consignmentId: $consignment->id,
+    payload: UpdateConsignmentPayload::selectShippingOption($consignment->availableShippingOptions[0]->id),
+));
+
+$order = $management->send(new CreateOrderFromCheckoutRequest($cart->id))->dto();
+
+$token = $management->send(new CreatePaymentAccessTokenRequest(
+    new CreatePaymentAccessTokenPayload(orderId: $order->id),
+))->dto();
+
+$payment = BigcommerceHttp::payments($token->id)->send(new ProcessPaymentRequest(new ProcessPaymentPayload(
+    instrument: new StoredCardInstrument(token: $storedCardToken),
+    paymentMethodId: 'stripe.card',
+)))->dto();
+
+$payment->isSuccessful();
+```
+
+To create an order directly, without a cart or checkout, send `Data\ManagementV2\Orders\CreateOrderPayload` through `CreateOrderRequest` on `BigcommerceHttp::managementV2()`. Use `OrderProductPayload::catalog(...)` for catalog products and `OrderProductPayload::custom(...)` for products that aren't in the catalog. v2 returns money as decimal strings such as `"10.0000"`, and the v2 data objects keep them as strings so no precision is lost.
 
 ---
 

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace RobMellett\BigcommerceHttp\Requests\Management\Customers;
 
+use RobMellett\BigcommerceHttp\Data\Management\Customers\Customer;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
+use Saloon\Http\Response;
 
 /**
  * Get all Customers. Accepts many optional filter, sort, pagination, and include query parameters.
@@ -35,5 +37,13 @@ class GetCustomersRequest extends Request
     protected function defaultQuery(): array
     {
         return $this->queryParams ?? [];
+    }
+
+    /**
+     * @return list<Customer>
+     */
+    public function createDtoFromResponse(Response $response): array
+    {
+        return array_values(array_map(Customer::fromArray(...), $response->json('data') ?? []));
     }
 }

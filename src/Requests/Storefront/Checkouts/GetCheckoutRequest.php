@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace RobMellett\BigcommerceHttp\Requests\Storefront\Checkouts;
 
+use RobMellett\BigcommerceHttp\Data\Storefront\Checkouts\Checkout;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
+use Saloon\Http\Response;
 
 /**
  * Get a Checkout. The cart ID and checkout ID are the same.
@@ -35,5 +37,10 @@ class GetCheckoutRequest extends Request
         return array_filter([
             'include' => $this->include !== null ? implode(',', $this->include) : null,
         ]);
+    }
+
+    public function createDtoFromResponse(Response $response): Checkout
+    {
+        return Checkout::fromResponseBody($response->json());
     }
 }

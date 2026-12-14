@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace RobMellett\BigcommerceHttp\Requests\Management\Carts;
 
+use RobMellett\BigcommerceHttp\Data\Management\Carts\Cart;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
+use Saloon\Http\Response;
 
 /**
  * Delete a line item from a Cart.
@@ -34,5 +36,12 @@ class DeleteManagementCartLineItemRequest extends Request
     protected function defaultQuery(): array
     {
         return $this->queryParams ?? [];
+    }
+
+    public function createDtoFromResponse(Response $response): ?Cart
+    {
+        $data = $response->json('data');
+
+        return is_array($data) && $data !== [] ? Cart::fromArray($data) : null;
     }
 }

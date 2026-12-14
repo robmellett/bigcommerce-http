@@ -1,0 +1,68 @@
+{
+  "data": [
+    {
+      "id": 11,
+      "email": "jane@example.com",
+      "first_name": "Jane",
+      "last_name": "Doe",
+      "company": "Example Co",
+      "phone": "0400000000",
+      "registration_ip_address": "203.0.113.10",
+      "notes": "VIP",
+      "tax_exempt_category": "",
+      "customer_group_id": 2,
+      "date_modified": "2026-12-02T01:00:00Z",
+      "date_created": "2026-11-01T09:30:00Z",
+      "address_count": 1,
+      "attribute_count": 1,
+      "authentication": {
+        "force_password_reset": false
+      },
+      "addresses": [
+        {
+          "id": 5,
+          "customer_id": 11,
+          "first_name": "Jane",
+          "last_name": "Doe",
+          "company": "Example Co",
+          "address1": "1 Example St",
+          "address2": "Level 2",
+          "city": "Melbourne",
+          "state_or_province": "Victoria",
+          "postal_code": "3000",
+          "country": "Australia",
+          "country_code": "AU",
+          "phone": "0400000000",
+          "address_type": "commercial"
+        }
+      ],
+      "attributes": [
+        {
+          "id": 3,
+          "attribute_id": 1,
+          "attribute_value": "Gold",
+          "customer_id": 11,
+          "date_created": "2026-11-01T09:30:00Z",
+          "date_modified": "2026-11-01T09:30:00Z"
+        }
+      ],
+      "store_credit_amounts": [
+        {
+          "amount": 25.5
+        }
+      ],
+      "accepts_product_review_abandoned_cart_emails": true,
+      "origin_channel_id": 1,
+      "channel_ids": [1, 2]
+    }
+  ],
+  "meta": {
+    "pagination": {
+      "total": 1,
+      "count": 1,
+      "per_page": 50,
+      "current_page": 1,
+      "total_pages": 1
+    }
+  }
+}

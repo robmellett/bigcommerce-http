@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace RobMellett\BigcommerceHttp\Requests\Storefront\Carts;
 
+use RobMellett\BigcommerceHttp\Data\Storefront\Carts\Cart;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
+use Saloon\Http\Response;
 
 /**
  * Get a Cart.
@@ -34,5 +36,15 @@ class GetCartRequest extends Request
         return array_filter([
             'include' => $this->include !== null ? implode(',', $this->include) : null,
         ]);
+    }
+
+    /**
+     * The Storefront API returns the session's carts as a list, which holds at most one cart.
+     */
+    public function createDtoFromResponse(Response $response): ?Cart
+    {
+        $carts = $response->json();
+
+        return isset($carts[0]) ? Cart::fromArray($carts[0]) : null;
     }
 }
