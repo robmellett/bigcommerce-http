@@ -1,0 +1,33 @@
+{
+  "data": [
+    {
+      "id": "braintree.card",
+      "name": "Braintree",
+      "type": "card",
+      "test_mode": true,
+      "supported_instruments": [
+        {
+          "instrument_type": "VISA",
+          "verification_value_required": true
+        },
+        {
+          "instrument_type": "STORED_CARD",
+          "verification_value_required": false
+        }
+      ],
+      "stored_instruments": [
+        {
+          "type": "stored_card",
+          "token": "8b3e0dd9a6e7a1c0f5e1d0b3c2a4f6e8d9c0b1a2f3e4d5c6b7a8f9e0d1c2b3a4",
+          "is_default": true,
+          "brand": "VISA",
+          "last_4": "1111",
+          "expiry_month": 3,
+          "expiry_year": 2030,
+          "issuer_identification_number": "411111"
+        }
+      ]
+    }
+  ],
+  "meta": {}
+}
