@@ -21,7 +21,7 @@ class UpdateSearchFilterContextsSettingsRequest extends Request implements HasBo
     protected Method $method = Method::PUT;
 
     /**
-     * @param  array<string, mixed>  $payload  e.g. [['channel_id' => 1, 'category_id' => 18, 'data' => [['id' => 'price', 'type' => 'price']]]]
+     * @param  array<int, array<string, mixed>>  $payload  e.g. [['channel_id' => 1, 'category_id' => 18, 'data' => [['id' => 'price', 'type' => 'price']]]]
      * @param  array<string, mixed>|null  $queryParams  e.g. ['channel_id' => 1]
      */
     public function __construct(
@@ -36,7 +36,7 @@ class UpdateSearchFilterContextsSettingsRequest extends Request implements HasBo
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<int, array<string, mixed>>
      */
     protected function defaultBody(): array
     {
