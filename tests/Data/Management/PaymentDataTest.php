@@ -69,11 +69,11 @@ class PaymentDataTest extends TestCase
 
     public function test_it_processes_a_payment(): void
     {
-        $mockClient = new MockClient(['*' => MockResponse::make([
+        $mockClient = new MockClient(['*' => MockResponse::make(['data' => [
             'id' => '227d9e1e-94f8-408c-95a5-f97b30592eb7',
             'transaction_type' => 'purchase',
             'status' => 'success',
-        ], 202)]);
+        ]], 202)]);
         $connector = new PaymentsApiConnector(storeHash: 'abc123', paymentAccessToken: 'pat');
         $connector->withMockClient($mockClient);
 
