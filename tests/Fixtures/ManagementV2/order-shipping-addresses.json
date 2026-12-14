@@ -1,0 +1,38 @@
+[
+  {
+    "id": 301,
+    "order_id": 100,
+    "first_name": "Jane",
+    "last_name": "Doe",
+    "company": "",
+    "street_1": "1 Example St",
+    "street_2": "",
+    "city": "Melbourne",
+    "state": "Victoria",
+    "zip": "3000",
+    "country": "Australia",
+    "country_iso2": "AU",
+    "phone": "0400000000",
+    "email": "jane@example.com",
+    "items_total": 3,
+    "items_shipped": 0,
+    "shipping_method": "Flat Rate",
+    "base_cost": "10.0000",
+    "cost_ex_tax": "10.0000",
+    "cost_inc_tax": "11.0000",
+    "cost_tax": "1.0000",
+    "cost_tax_class_id": 2,
+    "base_handling_cost": "0.0000",
+    "handling_cost_ex_tax": "0.0000",
+    "handling_cost_inc_tax": "0.0000",
+    "handling_cost_tax": "0.0000",
+    "handling_cost_tax_class_id": 2,
+    "shipping_zone_id": 1,
+    "shipping_zone_name": "Australia",
+    "form_fields": [],
+    "shipping_quotes": {
+      "url": "https://api.bigcommerce.com/stores/abc123/v2/orders/100/shipping_addresses/301/shipping_quotes",
+      "resource": "/orders/100/shipping_addresses/301/shipping_quotes"
+    }
+  }
+]

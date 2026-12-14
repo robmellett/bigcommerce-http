@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders;
 
+use RobMellett\BigcommerceHttp\Data\ManagementV2\Orders\OrderShippingAddress;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
+use Saloon\Http\Response;
 
 /**
  * Get an Order's shipping addresses.
@@ -36,5 +38,13 @@ class GetOrderShippingAddressesRequest extends Request
     protected function defaultQuery(): array
     {
         return $this->queryParams ?? [];
+    }
+
+    /**
+     * @return list<OrderShippingAddress>
+     */
+    public function createDtoFromResponse(Response $response): array
+    {
+        return array_values(array_map(OrderShippingAddress::fromArray(...), $response->json()));
     }
 }

@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace RobMellett\BigcommerceHttp\Requests\ManagementV2\Orders;
 
+use RobMellett\BigcommerceHttp\Data\ManagementV2\Orders\Order;
+use RobMellett\BigcommerceHttp\Data\ManagementV2\Orders\UpdateOrderPayload;
+use RobMellett\BigcommerceHttp\Data\Payload;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
+use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
 /**
@@ -24,11 +28,11 @@ class UpdateOrderRequest extends Request implements HasBody
     protected Method $method = Method::PUT;
 
     /**
-     * @param  array<string, mixed>  $payload  e.g. ['status_id' => 2, 'staff_notes' => 'Shipped via express']
+     * @param  array<string, mixed>|UpdateOrderPayload  $payload  e.g. ['status_id' => 2, 'staff_notes' => 'Shipped via express']
      */
     public function __construct(
         protected readonly int $orderId,
-        protected readonly array $payload,
+        protected readonly array|UpdateOrderPayload $payload,
     ) {
     }
 
@@ -42,6 +46,11 @@ class UpdateOrderRequest extends Request implements HasBody
      */
     protected function defaultBody(): array
     {
-        return $this->payload;
+        return $this->payload instanceof Payload ? $this->payload->toArray() : $this->payload;
+    }
+
+    public function createDtoFromResponse(Response $response): Order
+    {
+        return Order::fromArray($response->json());
     }
 }
