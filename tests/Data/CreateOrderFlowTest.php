@@ -62,7 +62,7 @@ class CreateOrderFlowTest extends TestCase
             UpdateManagementCheckoutConsignmentRequest::class => $checkoutResponse,
             CreateOrderFromCheckoutRequest::class => MockResponse::make($this->fixture('Management/checkout_order.json')),
             CreatePaymentAccessTokenRequest::class => MockResponse::make(['data' => ['id' => 'payment-access-token']], 201),
-            ProcessPaymentRequest::class => MockResponse::make(['id' => 'b7b1c4fd', 'transaction_type' => 'purchase', 'status' => 'success'], 202),
+            ProcessPaymentRequest::class => MockResponse::make(['data' => ['id' => 'b7b1c4fd', 'transaction_type' => 'purchase', 'status' => 'success']], 202),
         ]);
 
         $management = BigcommerceHttp::management();

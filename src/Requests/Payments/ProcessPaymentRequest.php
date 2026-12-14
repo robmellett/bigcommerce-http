@@ -50,6 +50,6 @@ class ProcessPaymentRequest extends Request implements HasBody
 
     public function createDtoFromResponse(Response $response): Payment
     {
-        return Payment::fromArray($response->json());
+        return Payment::fromArray($response->json('data'));
     }
 }

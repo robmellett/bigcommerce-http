@@ -21,7 +21,7 @@ class UpdateSearchFiltersSettingsRequest extends Request implements HasBody
     protected Method $method = Method::PUT;
 
     /**
-     * @param  array<string, mixed>  $payload  e.g. [['id' => 'price', 'display_name' => 'Price', 'type' => 'price']]
+     * @param  array<int, array<string, mixed>>  $payload  e.g. [['id' => 'price', 'display_name' => 'Price', 'type' => 'price']]
      * @param  array<string, mixed>|null  $queryParams  e.g. ['channel_id' => 1]
      */
     public function __construct(
@@ -36,7 +36,7 @@ class UpdateSearchFiltersSettingsRequest extends Request implements HasBody
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<int, array<string, mixed>>
      */
     protected function defaultBody(): array
     {
