@@ -36,4 +36,14 @@ class TestCase extends Orchestra
          }
          */
     }
+
+    /**
+     * Decode a JSON response body from tests/Fixtures.
+     *
+     * @return array<array-key, mixed>
+     */
+    protected function fixture(string $path): array
+    {
+        return json_decode((string) file_get_contents(__DIR__."/Fixtures/{$path}"), true, flags: JSON_THROW_ON_ERROR);
+    }
 }

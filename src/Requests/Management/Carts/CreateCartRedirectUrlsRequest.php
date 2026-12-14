@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace RobMellett\BigcommerceHttp\Requests\Management\Carts;
 
+use RobMellett\BigcommerceHttp\Data\Management\Carts\CartRedirectUrls;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
+use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
 /**
@@ -42,5 +44,10 @@ class CreateCartRedirectUrlsRequest extends Request implements HasBody
     protected function defaultBody(): array
     {
         return $this->payload;
+    }
+
+    public function createDtoFromResponse(Response $response): CartRedirectUrls
+    {
+        return CartRedirectUrls::fromArray($response->json('data'));
     }
 }

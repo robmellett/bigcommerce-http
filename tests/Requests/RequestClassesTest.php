@@ -10,6 +10,7 @@ use RecursiveIteratorIterator;
 use ReflectionClass;
 use ReflectionNamedType;
 use ReflectionParameter;
+use ReflectionUnionType;
 use RobMellett\BigcommerceHttp\Tests\TestCase;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -97,6 +98,10 @@ class RequestClassesTest extends TestCase
     {
         $type = $parameter->getType();
 
+        if ($type instanceof ReflectionUnionType) {
+            $type = $this->firstBuiltinType($type);
+        }
+
         if (! $type instanceof ReflectionNamedType) {
             return null;
         }
@@ -108,5 +113,19 @@ class RequestClassesTest extends TestCase
             'array' => [],
             default => 'test',
         };
+    }
+
+    /**
+     * Payload arguments are typed `array|SomePayload`; a dummy array satisfies them.
+     */
+    private function firstBuiltinType(ReflectionUnionType $type): ?ReflectionNamedType
+    {
+        foreach ($type->getTypes() as $member) {
+            if ($member instanceof ReflectionNamedType && $member->isBuiltin()) {
+                return $member;
+            }
+        }
+
+        return null;
     }
 }
