@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace RobMellett\BigcommerceHttp\Requests\Management\Checkouts;
 
+use RobMellett\BigcommerceHttp\Data\Management\Checkouts\Checkout;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
+use Saloon\Http\Response;
 
 /**
  * Get a Checkout.
@@ -33,5 +35,10 @@ class GetManagementCheckoutRequest extends Request
     protected function defaultQuery(): array
     {
         return $this->queryParams ?? [];
+    }
+
+    public function createDtoFromResponse(Response $response): Checkout
+    {
+        return Checkout::fromArray($response->json('data'));
     }
 }

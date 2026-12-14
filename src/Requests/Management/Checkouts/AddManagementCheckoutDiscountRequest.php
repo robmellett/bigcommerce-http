@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace RobMellett\BigcommerceHttp\Requests\Management\Checkouts;
 
+use RobMellett\BigcommerceHttp\Data\Management\Checkouts\Checkout;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
+use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
 
 /**
@@ -40,5 +42,10 @@ class AddManagementCheckoutDiscountRequest extends Request implements HasBody
     protected function defaultBody(): array
     {
         return $this->payload;
+    }
+
+    public function createDtoFromResponse(Response $response): Checkout
+    {
+        return Checkout::fromArray($response->json('data'));
     }
 }
